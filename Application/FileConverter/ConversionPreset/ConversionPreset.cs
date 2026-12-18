@@ -22,6 +22,7 @@ namespace FileConverter
         private InputPostConversionAction inputPostConversionAction;
         private ConversionSettings settings = new ConversionSettings();
         private string outputFileNameTemplate;
+        private string otherOutputExtension = string.Empty;
 
         public ConversionPreset()
         {
@@ -44,6 +45,7 @@ namespace FileConverter
             this.ShortName = shortName;
             this.ParentFoldersNames = source.ParentFoldersNames;
             this.OutputType = source.outputType;
+            this.otherOutputExtension = source.otherOutputExtension;
             List<string> inputTypeList = new List<string>();
             if (source.inputTypes != null)
             {
@@ -133,6 +135,12 @@ namespace FileConverter
                 this.CoerceInputTypes();
             }
         }
+
+        /// <summary>
+        /// Gets the extension of the output files, in lower case and without the dot.
+        /// </summary>
+        [XmlIgnore]
+        public string OutputExtension => this.OutputType == OutputType.Other ? this.otherOutputExtension : this.OutputType.ToString().ToLowerInvariant();
 
         [XmlAttribute]
         public bool IsDefaultSettings
@@ -272,6 +280,30 @@ namespace FileConverter
             }
         }
 
+        /// <summary>
+        /// Create a preset with the default settings to convert files to any format.
+        /// </summary>
+        /// <param name="outputExtension">The extension of the output files.</param>
+        /// <returns>The preset.</returns>
+        public static ConversionPreset CreateForExtension(string outputExtension)
+        {
+            outputExtension = outputExtension.TrimStart('.').ToLowerInvariant();
+
+            OutputType outputType = OutputType.Other;
+            foreach (OutputType candidate in Enum.GetValues(typeof(OutputType)))
+            {
+                if (candidate != OutputType.None && candidate != OutputType.Other && candidate.ToString().ToLowerInvariant() == outputExtension)
+                {
+                    outputType = candidate;
+                }
+            }
+
+            return new ConversionPreset($"To {outputExtension}", outputType)
+            {
+                otherOutputExtension = outputExtension,
+            };
+        }
+
         public void Clean()
         {
             // Remove unrelevant settings.
@@ -321,7 +353,7 @@ namespace FileConverter
 
         public string GenerateOutputFilePath(string inputFilePath, int numberIndex, int numberMax)
         {
-            return PathHelpers.GenerateFilePathFromTemplate(inputFilePath, this.OutputType, this.OutputFileNameTemplate, numberIndex, numberMax);
+            return PathHelpers.GenerateFilePathFromTemplate(inputFilePath, this.OutputExtension, this.OutputFileNameTemplate, numberIndex, numberMax);
         }
 
         public void SetSettingsValue(string settingsKey, string value)
@@ -546,6 +578,9 @@ namespace FileConverter
 
                 // Documents
                 case OutputType.Pdf:
+                    break;
+
+                case OutputType.Other:
                     break;
 
                 default:

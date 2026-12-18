@@ -20,7 +20,7 @@ namespace FileConverter.ConversionJobs
         {
             base.Cancel();
 
-            this.pngConversionJob.Cancel();
+            this.pngConversionJob?.Cancel();
             this.gifConversionJob.Cancel();
         }
 

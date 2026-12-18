@@ -51,6 +51,15 @@ Clone the repository in a short path (for example `C:\dev\FileConverter`): some 
 
 To add or update a program, edit `Tools.xml` with an empty `Sha256` and run the script with `-Pin` to record it.
 
+### Conversion routes
+
+When File Converter has no dedicated job for a conversion, it chains the bundled programs. `Application/FileConverter/ConversionEngine/Recipes.xml` describes what each program can convert and its command line; the route finder looks for the cheapest chain between two formats. Adding a conversion only takes a new recipe in that file.
+
+```
+FileConverter.exe --show-route mp3 docx
+FileConverter.exe --output-format docx "C:\path\to\song.mp3"
+```
+
 ### Building without Visual Studio
 
 `Build.ps1` builds File Converter with any .NET SDK folder (an extracted SDK zip is enough, nothing to install):
@@ -105,6 +114,8 @@ And thanks to dlemstra for the C# wrapper of this software. [Github link](https:
 
 **Ghostscript** (10.08.0) as pdf edition software.
 Thanks to ghostscript devs. [Download link](https://www.ghostscript.com/download/gsdnld.html)
+
+**[ConvertX](https://github.com/C4illin/ConvertX)**, whose format lists and command lines are the base of `Recipes.xml`. That file is licensed under the AGPL version 3.
 
 **SharpShell** to easily create windows context menu extensions.
 Thanks to Dave Kerr for his work on SharpShell. [GitHub link](https://github.com/dwmkerr/sharpshell)

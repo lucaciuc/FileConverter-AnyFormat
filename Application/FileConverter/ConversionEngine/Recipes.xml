@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The conversions that the programs bundled in the Tools folder can do.
+
+    Many of the format lists and command lines come from ConvertX (https://github.com/C4illin/ConvertX), Copyright (C) the
+    ConvertX contributors. For that reason this file is under the GNU Affero General Public License version 3: see
+    Recipes.LICENSE.txt. The formats written by ffmpeg and ImageMagick were tried one by one with the bundled versions.
+
+    When File Converter has no dedicated job for a conversion, it looks for the cheapest chain of recipes that leads from the
+    input format to the output format.
+
+    <Aliases>        Extensions that are another name of a format (alias=extension). The recipes only use the main extension.
+    <Intermediates>  Formats a chain can go through.
+    <Recipe>         Cost: the lower the better. Conversions that keep the content cost 1 to 5, those that lose its structure
+                     (a document becomes a picture) about 10, those that change its nature (speech becomes text) 20 and more.
+                     Final: the result can't usefully be converted further (a pdf that only contains a picture has no text).
+                     CopyInput: the program works on a copy of the input with a simple name ({inputname}), in its working folder.
+                     Engine: Command (default), Dedicated (File Converter's own jobs), ImageMagick, Assimp or Copy.
+    <From> <To>      The extensions, with the name that the program gives to the format when it is different (extension=name).
+    <Command>        Program is relative to the Tools folder. The commands of a recipe run one after the other, in {work}.
+                     {input} {inputname} {inputdirectory}   the file to convert
+                     {output} {outputname} {name}           the converted file. All the files of {work} with the output extension
+                                                            are kept: a program can write one file per page
+                     ForEach: run the command for each file of {work} that matches, which is {item} (its path) and {itemname}
+                              (its name without extension)
+                     {from} {to}                            the names of the formats
+                     {work} {workurl}                       the working folder, which is deleted at the end
+                     {tools} {toolsfilter}                  the Tools folder, the second one escaped for an ffmpeg filter
+-->
+<Recipes>
+    <Aliases>
+        jpeg=jpg jpe=jpg jfif=jpg tif=tiff htm=html xhtml=html markdown=md mkd=md mdown=md yml=yaml ndjson=jsonl latex=tex
+        mpeg=mpg aif=aiff aifc=aiff mts=m2ts 264=h264 265=h265 hevc=h265 asciidoc=adoc docbook=dbk mediawiki=wiki djv=djvu
+    </Aliases>
+    <Intermediates>wav png pdf txt html docx odt epub md csv json srt svg mp4 xlsx bmp</Intermediates>
+
+    <!-- Audio and video. -->
+    <Recipe Name="FFmpeg" Engine="Dedicated" Cost="1">
+        <From>
+            aa3 aac aax ac3 act adp ads adts adx aea afc aiff al amr amrnb amrwb ape apc apm aptx ast au avr awb bcstm bfstm brstm caf
+            cda dff dsf dss dts dtshd eac3 ec3 flac g722 genh gsm hca ircam it kss latm loas m2a m4a m4b m4r mka mlp mmf mod mp1 mp2
+            mp3 mpa mpc mtm nist nsf oga ogg oma opus paf pvf qcp ra rco rso s3m sbc sf shn sln sox spc spdif sph spx tak thd truehd
+            tta vag vgm voc vqf w64 wav wma wsd wv xm xwma
+
+            3g2 3gp 3gpp amv asf avi avs2 avs3 bik cavs dav dif divx dv dvd evc f4v flc fli flic flv gxf h261 h263 h264 h265 ivf ivr
+            kux m1v m2t m2ts m2v m4v mj2 mjpeg mjpg mk3d mkv mov mp4 mpg mtv mxf nsv nut nuv obu ogm ogv qt rm rmvb roq rpl smk swf
+            thp tod trp ts ty viv vob vvc webm wmv wtv xmv y4m
+        </From>
+        <To>aac flac mp3 ogg wav</To>
+    </Recipe>
+    <Recipe Name="FFmpeg" Engine="Dedicated" Cost="1">
+        <From>
+            3g2 3gp 3gpp amv asf avi avs2 avs3 bik cavs dav dif divx dv dvd evc f4v flc fli flic flv gxf h261 h263 h264 h265 ivf ivr
+            kux m1v m2t m2ts m2v m4v mj2 mjpeg mjpg mk3d mkv mov mp4 mpg mtv mxf nsv nut nuv obu ogm ogv qt rm rmvb roq rpl smk swf
+            thp tod trp ts ty viv vob vvc webm wmv wtv xmv y4m
+        </From>
+        <To>avi mkv mp4 ogv webm</To>
+    </Recipe>
+    <Recipe Name="FFmpeg" Engine="Dedicated" Cost="2">
+        <From>3gp asf avi flv m2ts m4v mkv mov mp4 mpg mxf ogv png ts vob webm wmv</From>
+        <To>gif</To>
+    </Recipe>
+    <Recipe Name="FFmpeg" Cost="1">
+        <From>
+            aa3 aac aax ac3 act adp ads adts adx aea afc aiff al amr amrnb amrwb ape apc apm aptx ast au avr awb bcstm bfstm brstm caf
+            dff dsf dss dts dtshd eac3 ec3 flac g722 genh gsm hca ircam it kss latm loas m2a m4a m4b m4r mka mlp mmf mod mp1 mp2
+            mp3 mpa mpc mtm nist nsf oga ogg oma opus paf pvf qcp ra rco rso s3m sbc sf shn sln sox spc spdif sph spx tak thd truehd
+            tta vag vgm voc vqf w64 wav wma wsd wv xm xwma
+
+            3g2 3gp 3gpp amv asf avi avs2 avs3 bik cavs dav dif divx dv dvd evc f4v flc fli flic flv gxf h261 h263 h264 h265 ivf ivr
+            kux m1v m2t m2ts m2v m4v mj2 mjpeg mjpg mk3d mkv mov mp4 mpg mtv mxf nsv nut nuv obu ogm ogv qt rm rmvb roq rpl smk swf
+            thp tod trp ts ty viv vob vvc webm wmv wtv xmv y4m
+        </From>
+        <To>
+            ac3 adts adx afc aiff ast au caf eac3 ec3 g722 ircam latm loas m2a m4a m4b m4r=ipod mka mmf mp2 mpa oga opus ra rso sbc sf
+            sox spdif spx tta voc w64 wma wv
+        </To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -vn -b:a 192k "{output}"</Command>
+    </Recipe>
+    <Recipe Name="FFmpeg" Cost="1">
+        <From>aac ac3 aiff ape au caf flac m4a m4b mka mp2 mp3 ogg opus wav wma wv 3gp avi flv m4v mkv mov mp4 mpg ts webm wmv</From>
+        <To>amr gsm</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -vn -ar 8000 -ac 1 "{output}"</Command>
+    </Recipe>
+    <Recipe Name="FFmpeg" Cost="1">
+        <From>
+            3g2 3gp 3gpp amv asf avi avs2 avs3 bik cavs dav dif divx dv dvd evc f4v flc fli flic flv gxf h261 h263 h264 h265 ivf ivr
+            kux m1v m2t m2ts m2v m4v mj2 mjpeg mjpg mk3d mkv mov mp4 mpg mtv mxf nsv nut nuv obu ogm ogv qt rm rmvb roq rpl smk swf
+            thp tod trp ts ty viv vob vvc webm wmv wtv xmv y4m
+        </From>
+        <To>asf evc f4v flv h264 h265 ivf m2t m2ts m4v mov nut obu rm swf ts vvc wmv wtv y4m</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -q:v 4 "{output}"</Command>
+    </Recipe>
+    <!-- MPEG-2 formats only accept the frame rates and sample rates of broadcasting. -->
+    <Recipe Name="FFmpeg" Cost="1">
+        <From>
+            3g2 3gp 3gpp amv asf avi bik divx dv f4v flic flv gxf h263 h264 h265 ivf m1v m2t m2ts m2v m4v mj2 mjpeg mjpg mkv mov mp4
+            mpg mxf nut obu ogm ogv qt rm rmvb swf trp ts vob vvc webm wmv wtv y4m
+        </From>
+        <To>dvd m2v mpg mxf vob</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -r 25 -ar 48000 -q:v 4 "{output}"</Command>
+    </Recipe>
+    <Recipe Name="FFmpeg" Cost="1">
+        <From>
+            asf avi bik divx dv f4v flic flv gxf h263 h264 h265 ivf m1v m2t m2ts m2v m4v mj2 mjpeg mjpg mkv mov mp4 mpg mxf nut obu
+            ogm ogv qt rm rmvb swf trp ts vob vvc webm wmv wtv y4m
+        </From>
+        <To>3g2 3gp</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" -c:v libx264 -c:a aac "{output}"</Command>
+    </Recipe>
+    <Recipe Name="FFmpeg" Cost="1" Final="true">
+        <From>gif</From>
+        <To>3gp asf f4v flv h264 h265 ivf m2t m2ts m4v mov nut swf ts wmv wtv y4m</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" -q:v 4 "{output}"</Command>
+    </Recipe>
+    <Recipe Name="FFmpeg" Cost="2">
+        <From>ass lrc mpl2 sami sbv scc smi srt ssa ttml vtt</From>
+        <To>ass lrc srt ssa ttml vtt</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" "{output}"</Command>
+    </Recipe>
+
+    <!-- From sound to text, pictures and videos, and back. -->
+    <Recipe Name="Whisper" Cost="20">
+        <From>
+            aac ac3 aiff amr ape au caf dts eac3 flac m4a m4b m4r mka mp2 mp3 oga ogg opus ra spx tta voc w64 wav wma wv
+            3g2 3gp 3gpp asf avi dv f4v flv m2t m2ts m4v mkv mov mp4 mpg mxf ogv rm rmvb ts vob webm wmv wtv
+        </From>
+        <To>txt=text srt</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -vn -af "whisper=model={toolsfilter}/whisper/ggml-base.bin:language=auto:queue=20:destination='{outputname}':format={to}" -f null NUL</Command>
+    </Recipe>
+    <Recipe Name="Sound picture" Cost="25">
+        <From>aac ac3 aiff amr ape au caf dts eac3 flac m4a m4b m4r mka mp2 mp3 oga ogg opus ra spx tta voc w64 wav wma wv</From>
+        <To>png</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -lavfi "showspectrumpic=s=1600x800" -frames:v 1 "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Sound wave video" Cost="10">
+        <From>aac ac3 aiff amr ape au caf dts eac3 flac m4a m4b m4r mka mp2 mp3 oga ogg opus ra spx tta voc w64 wav wma wv</From>
+        <To>mp4</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -filter_complex "[0:a]showwaves=s=1280x720:mode=cline:rate=25,format=yuv420p[v]" -map "[v]" -map 0:a -c:v libx264 -c:a aac "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Video frame" Cost="20">
+        <From>
+            3g2 3gp 3gpp asf avi dv f4v flv h264 h265 ivf m2t m2ts m2v m4v mj2 mjpeg mkv mov mp4 mpg mxf ogv qt rm rmvb ts vob webm wmv wtv
+            y4m
+        </From>
+        <To>png</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -i "{input}" -vf "thumbnail=300" -frames:v 1 "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Still picture video" Cost="50" Final="true">
+        <From>png</From>
+        <To>asf avi f4v flv m4v mkv mov mp4 ogv ts webm wmv</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -loop 1 -i "{input}" -t 5 -r 25 -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" -q:v 4 "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Read aloud" Cost="40" CopyInput="true">
+        <From>txt</From>
+        <To>wav</To>
+        <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -f lavfi -i "flite=textfile='{inputname}':voice=slt" "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Tesseract OCR" Cost="20">
+        <From>bmp jpg png tiff webp</From>
+        <To>txt</To>
+        <Command Program="tesseract\tesseract.exe">"{input}" "{work}\{name}"</Command>
+    </Recipe>
+
+    <!-- Pictures. -->
+    <Recipe Name="ImageMagick" Engine="Dedicated" Cost="1">
+        <From>
+            3fr aai apng art arw avif bmp cin cr2 cr3 crw cur cut dcm dcr dcx dds dng dpx dxt1 dxt5 erf exr farbfeld fff fits fl32 fts
+            gif hdr heic heif hrz icb ico iiq j2c j2k jng jnx jp2 jpc jpg jpm jps jxl k25 kdc mac mat mdc mef miff mng mos mpo mrw nef
+            nrw ora orf otb palm pam pbm pcd pct pcx pef pes pfm pgm pgx phm pict pix png pnm ppm psb psd ptif pwp qoi raf ras rla rle
+            rw2 rwl sct sgi six sixel sr2 srf srw sti sun tga tiff tim tm2 vda vicar viff vips vst wbmp webp wpg x3f xbm xcf xpm xv
+        </From>
+        <To>avif jpg png webp</To>
+    </Recipe>
+    <Recipe Name="ImageMagick" Engine="Dedicated" Cost="1">
+        <From>bmp jpg png tiff webp</From>
+        <To>ico</To>
+    </Recipe>
+    <Recipe Name="ImageMagick" Engine="ImageMagick" Cost="3" Final="true">
+        <From>bmp jpg png tiff webp</From>
+        <To>eps ps</To>
+    </Recipe>
+    <Recipe Name="ImageMagick" Engine="Dedicated" Cost="3" Final="true">
+        <From>bmp jpg png tiff webp</From>
+        <To>pdf</To>
+    </Recipe>
+    <Recipe Name="ImageMagick" Engine="ImageMagick" Cost="1">
+        <From>
+            3fr aai apng art arw avif bmp cin cr2 cr3 crw cur cut dcm dcr dcx dds dng dpx dxt1 dxt5 erf exr farbfeld fff fits fl32 fts
+            gif hdr heic heif hrz icb ico iiq j2c j2k jng jnx jp2 jpc jpg jpm jps jxl k25 kdc mac mat mdc mef miff mng mos mpo mrw nef
+            nrw ora orf otb palm pam pbm pcd pct pcx pef pes pfm pgm pgx phm pict pix png pnm ppm psb psd ptif pwp qoi raf ras rla rle
+            rw2 rwl sct sgi six sixel sr2 srf srw sti sun tga tiff tim tm2 vda vicar viff vips vst wbmp webp wpg x3f xbm xcf xpm xv
+        </From>
+        <To>
+            aai apng art bmp bmp2 bmp3 cal cals cin cur dcx dds dpx dxt1 dxt5 exr farbfeld ff fits fl32 fts hdr icb j2c j2k jng jp2 jpc
+            jpm jps jxl mat miff mng otb palm pam pbm pct pcx pfm pgm pgx phm pict pnm ppm psb psd ptif qoi ras sgi six sixel sun tga
+            tiff vda vicar viff vips vst wbmp wpg xbm xpm xv
+        </To>
+    </Recipe>
+    <Recipe Name="ImageMagick" Engine="Dedicated" Cost="10">
+        <From>pdf</From>
+        <To>png jpg webp avif</To>
+    </Recipe>
+    <Recipe Name="resvg" Cost="1">
+        <From>svg svgz</From>
+        <To>png</To>
+        <Command Program="resvg\resvg.exe">"{input}" "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Inkscape" Cost="2">
+        <From>emf svg svgz wmf</From>
+        <To>dxf emf eps hpgl pdf png ps svg svgz wmf</To>
+        <Command Program="inkscape\bin\inkscape.com" Environment="INKSCAPE_PROFILE_DIR={work}\profile">"{input}" --export-filename="{output}"</Command>
+    </Recipe>
+    <Recipe Name="VTracer" Cost="30">
+        <From>bmp gif jpg png tiff webp</From>
+        <To>svg</To>
+        <Command Program="vtracer\vtracer.exe">--input "{input}" --output "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Potrace" Cost="15">
+        <From>bmp pbm pgm pnm ppm</From>
+        <To>geojson fig=xfig</To>
+        <Command Program="potrace\potrace.exe">"{input}" -o "{output}" -b {to}</Command>
+    </Recipe>
+
+    <!-- Documents. -->
+    <Recipe Name="Microsoft Office" Engine="Dedicated" Cost="3">
+        <From>doc docx odt xls xlsx ods ppt pptx odp</From>
+        <To>pdf</To>
+    </Recipe>
+    <Recipe Name="LibreOffice" Cost="2">
+        <From>602 abw cwk doc docm docx dot dotm dotx fodt hwp lwp mcw mw mwd odt ott pages psw rtf sdw stw sxw wn wpd wps wpt wri zabw</From>
+        <To>doc docx dot dotx fodt odt ott rtf</To>
+        <Command Program="libreoffice\program\soffice.com">-env:UserInstallation={workurl}/profile --headless --convert-to {to} --outdir "{work}" "{input}"</Command>
+    </Recipe>
+    <Recipe Name="LibreOffice" Cost="4">
+        <From>602 abw cwk doc docm docx dot dotm dotx fodt hwp lwp mcw mw mwd odt ott pages psw rtf sdw stw sxw wn wpd wps wpt wri zabw</From>
+        <To>pdf</To>
+        <Command Program="libreoffice\program\soffice.com">-env:UserInstallation={workurl}/profile --headless --convert-to {to} --outdir "{work}" "{input}"</Command>
+    </Recipe>
+    <Recipe Name="LibreOffice" Cost="2">
+        <From>123 csv dbf dif fods numbers ods ots sdc slk stc sxc tsv wb2 wk1 wks wq1 xls xlsb xlsm xlsx xlt xltm xltx</From>
+        <To>csv fods ods ots tsv xls xlsm xlsx xlt xltx</To>
+        <Command Program="libreoffice\program\soffice.com">-env:UserInstallation={workurl}/profile --headless --convert-to {to} --outdir "{work}" "{input}"</Command>
+    </Recipe>
+    <Recipe Name="LibreOffice" Cost="5">
+        <From>
+            123 csv dbf dif fods numbers ods ots sdc slk stc sxc tsv wb2 wk1 wks wq1 xls xlsb xlsm xlsx xlt xltm xltx
+            cdr cmx fh odg otg pub sda std sxd vdx vsd vsdm vsdx
+        </From>
+        <To>pdf</To>
+        <Command Program="libreoffice\program\soffice.com">-env:UserInstallation={workurl}/profile --headless --convert-to {to} --outdir "{work}" "{input}"</Command>
+    </Recipe>
+    <Recipe Name="LibreOffice" Cost="2">
+        <From>fodp key odp otp pot potm potx pps ppsm ppsx ppt pptm pptx sdd sti sxi</From>
+        <To>fodp odp otp pot potx ppsx ppt pptx</To>
+        <Command Program="libreoffice\program\soffice.com">-env:UserInstallation={workurl}/profile --headless --convert-to {to} --outdir "{work}" "{input}"</Command>
+    </Recipe>
+    <Recipe Name="LibreOffice" Cost="4">
+        <From>fodp key odp otp pot potm potx pps ppsm ppsx ppt pptm pptx sdd sti sxi</From>
+        <To>pdf</To>
+        <Command Program="libreoffice\program\soffice.com">-env:UserInstallation={workurl}/profile --headless --convert-to {to} --outdir "{work}" "{input}"</Command>
+    </Recipe>
+    <Recipe Name="LibreOffice" Cost="5">
+        <From>txt</From>
+        <To>doc docx odt pdf rtf</To>
+        <Command Program="libreoffice\program\soffice.com">-env:UserInstallation={workurl}/profile --headless --infilter="Text (encoded):UTF8,LF" --convert-to {to} --outdir "{work}" "{input}"</Command>
+    </Recipe>
+    <Recipe Name="LibreOffice" Cost="4">
+        <From>pdf</From>
+        <To>docx odt rtf</To>
+        <Command Program="libreoffice\program\soffice.com">-env:UserInstallation={workurl}/profile --headless --infilter=writer_pdf_import --convert-to {to} --outdir "{work}" "{input}"</Command>
+    </Recipe>
+    <Recipe Name="Pandoc" Cost="3">
+        <From>
+            adoc=asciidoc bib=biblatex creole csv dbk=docbook dj=djot docx dokuwiki epub fb2 fodt html ipynb jira man md=markdown mdoc muse
+            odt opml org pod pptx ris rst rtf t2t tex=latex textile tsv typ=typst wiki=mediawiki xlsx
+        </From>
+        <To>
+            adoc=asciidoc bbcode context dbk=docbook5 dj=djot docx dokuwiki epub fb2 html=html5 icml ipynb jira man markua md=markdown ms muse
+            odt opml org pptx rst rtf t2t tei tex=latex texi=texinfo textile txt=plain typ=typst wiki=mediawiki xwiki zimwiki
+        </To>
+        <Command Program="pandoc\pandoc.exe">"{input}" -f {from} -t {to} -o "{output}" --standalone --embed-resources --wrap=none --resource-path="{inputdirectory}" --metadata "pagetitle={name}"</Command>
+    </Recipe>
+    <Recipe Name="Pandoc" Cost="4">
+        <From>txt</From>
+        <To>epub fb2 html=html5 md=markdown</To>
+        <Command Program="pandoc\pandoc.exe">"{input}" -f commonmark+hard_line_breaks -t {to} -o "{output}" --standalone --wrap=none --metadata "title={name}"</Command>
+    </Recipe>
+    <Recipe Name="Pandoc" Cost="5">
+        <From>
+            adoc=asciidoc creole dbk=docbook dj=djot dokuwiki ipynb jira man md=markdown mdoc muse opml org pod rst t2t tex=latex textile
+            wiki=mediawiki
+        </From>
+        <To>pdf</To>
+        <Command Program="pandoc\pandoc.exe">"{input}" -f {from} -o "{output}" "--pdf-engine={tools}\typst\typst.exe" --resource-path="{inputdirectory}"</Command>
+    </Recipe>
+    <Recipe Name="Typst" Cost="2">
+        <From>typ</From>
+        <To>pdf</To>
+        <Command Program="typst\typst.exe">compile "{input}" "{output}"</Command>
+    </Recipe>
+    <Recipe Name="calibre" Cost="5">
+        <From>azw azw3 azw4 cb7 cbc cbr cbz chm epub fb2 fbz html htmlz kepub lit lrf mobi pdb pdf pml prc rb snb tcr txtz</From>
+        <To>azw3 epub fb2 htmlz lit lrf mobi pdb pdf pmlz rb snb tcr txt txtz</To>
+        <Command Program="calibre\ebook-convert.exe" Environment="CALIBRE_CONFIG_DIRECTORY={work}\config">"{input}" "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Poppler" Cost="2">
+        <From>pdf</From>
+        <To>txt</To>
+        <Command Program="poppler\Library\bin\pdftotext.exe">-layout -enc UTF-8 "{input}" "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Poppler" Cost="2">
+        <From>pdf</From>
+        <To>ps</To>
+        <Command Program="poppler\Library\bin\pdftops.exe">"{input}" "{output}"</Command>
+    </Recipe>
+    <Recipe Name="Poppler" Cost="5">
+        <From>pdf</From>
+        <To>svg</To>
+        <Command Program="poppler\Library\bin\pdfseparate.exe">"{input}" "{work}\{name}-%d.pdf"</Command>
+        <Command Program="poppler\Library\bin\pdftocairo.exe" ForEach="{name}-*.pdf">-svg "{item}" "{work}\{itemname}.svg"</Command>
+    </Recipe>
+    <Recipe Name="Ghostscript" Cost="2">
+        <From>ai eps epsf epsi ps</From>
+        <To>pdf</To>
+        <Command Program="ghostscript\bin\gswin64c.exe">-dSAFER -dBATCH -dNOPAUSE -dEPSCrop -sDEVICE=pdfwrite "-sOutputFile={output}" "{input}"</Command>
+    </Recipe>
+    <Recipe Name="DjVuLibre" Cost="4">
+        <From>djvu</From>
+        <To>pdf tiff</To>
+        <Command Program="djvulibre\ddjvu.exe">-format={to} "{input}" "{output}"</Command>
+    </Recipe>
+    <Recipe Name="DjVuLibre" Cost="5">
+        <From>djvu</From>
+        <To>txt</To>
+        <Command Program="djvulibre\djvutxt.exe">"{input}" "{output}"</Command>
+    </Recipe>
+
+    <!-- Data and text files. -->
+    <Recipe Name="Miller" Cost="2">
+        <From>csv json jsonl tsv</From>
+        <To>csv json jsonl md=markdown tsv</To>
+        <Command Program="miller\mlr.exe" WritesToStandardOutput="true">--i{from} --o{to} cat "{input}"</Command>
+    </Recipe>
+    <Recipe Name="Dasel" Cost="3">
+        <From>csv json toml xml yaml</From>
+        <To>csv json toml xml yaml</To>
+        <Command Program="dasel\dasel.exe" WritesToStandardOutput="true">--var "data={from}:file:{input}" --out {to} "$data"</Command>
+    </Recipe>
+    <Recipe Name="Text" Engine="Copy" Cost="1">
+        <From>
+            asm ass bat c cfg cmake cmd conf cpp cs css csv diff diz env go h hpp ini java js json jsonl kt log lrc lua m nfo patch php pl
+            properties ps1 py r rb reg rs scala sh sql srt ssa sub swift toml ts ttml tsv vb vbs vtt xml yaml
+        </From>
+        <To>txt</To>
+    </Recipe>
+
+    <!-- 3D models. gltf and obj need side files next to them, glb does not. -->
+    <Recipe Name="Assimp" Engine="Assimp" Cost="1">
+        <From>
+            3ds 3mf ac ac3d amf ase ask b3d blend bvh cob csm dae dxf fbx glb gltf hmp ifc iqm irr irrmesh lwo lws lxo m3d md2 md3
+            md5mesh mdl ms3d ndo nff obj off ogex ply pmx q3o q3s scn smd stl stp ter usdz vta x x3d xgl zgl
+        </From>
+        <To>3ds 3mf dae=collada fbx glb=glb2 obj=objnomtl ply=plyb stl=stlb stp x</To>
+    </Recipe>
+
+    <!-- Archives. -->
+    <Recipe Name="7-Zip" Cost="5">
+        <From>7z apk arj cab cb7 cbr cbz chm cpio deb dmg ear img iso jar lha lzh msi rar rpm squashfs tar vhd vhdx war wim xar zip</From>
+        <To>7z cb7=7z cbz=zip tar wim zip</To>
+        <Command Program="7zip\7z.exe">x "{input}" "-o{work}\content" -y</Command>
+        <Command Program="7zip\7z.exe">a -t{to} "{output}" "{work}\content\*"</Command>
+    </Recipe>
+</Recipes>

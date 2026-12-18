@@ -141,6 +141,11 @@ namespace FileConverter
 
         public static string GenerateFilePathFromTemplate(string inputFilePath, OutputType outputFileExtension, string outputFilePathTemplate, int numberIndex, int numberMax)
         {
+            return PathHelpers.GenerateFilePathFromTemplate(inputFilePath, outputFileExtension.ToString().ToLowerInvariant(), outputFilePathTemplate, numberIndex, numberMax);
+        }
+
+        public static string GenerateFilePathFromTemplate(string inputFilePath, string outputExtension, string outputFilePathTemplate, int numberIndex, int numberMax)
+        {
             if (string.IsNullOrEmpty(inputFilePath))
             {
                 return "Invalid input file path (argument 0).";
@@ -148,7 +153,6 @@ namespace FileConverter
 
             string inputExtension = System.IO.Path.GetExtension(inputFilePath).Substring(1);
             string inputPathWithoutExtension = inputFilePath.Substring(0, inputFilePath.Length - inputExtension.Length - 1);
-            string outputExtension = outputFileExtension.ToString().ToLowerInvariant();
 
             if (string.IsNullOrEmpty(outputFilePathTemplate))
             {

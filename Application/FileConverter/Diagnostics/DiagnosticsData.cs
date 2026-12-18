@@ -61,7 +61,7 @@ namespace FileConverter.Diagnostics
         {
             string path = Path.Combine(diagnosticsFolderPath, $"Diagnostics{id}.log");
             path = PathHelpers.GenerateUniquePath(path);
-            this.logFileWriter = new StreamWriter(File.Open(path, FileMode.Create));
+            this.logFileWriter = new StreamWriter(File.Open(path, FileMode.Create, FileAccess.Write, FileShare.Read));
 
             this.Log($"{System.DateTime.Now.ToLongDateString()} {System.DateTime.Now.ToLongTimeString()}\n");
         }

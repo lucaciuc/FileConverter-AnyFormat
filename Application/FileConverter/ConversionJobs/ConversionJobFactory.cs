@@ -2,9 +2,43 @@
 
 namespace FileConverter.ConversionJobs
 {
+    using FileConverter.ConversionEngine;
+
     public static class ConversionJobFactory
     {
+        /// <summary>
+        /// Create the job that converts a file: one of the dedicated jobs when they support the conversion, otherwise a job that
+        /// follows a route through the bundled programs.
+        /// </summary>
+        /// <param name="conversionPreset">The conversion preset.</param>
+        /// <param name="inputFilePath">The file to convert.</param>
+        /// <returns>The conversion job.</returns>
         public static ConversionJob Create(ConversionPreset conversionPreset, string inputFilePath)
+        {
+            string inputFileExtension = System.IO.Path.GetExtension(inputFilePath).TrimStart('.').ToLowerInvariant();
+            if (ConversionJobFactory.HasDedicatedJob(conversionPreset.OutputType, inputFileExtension))
+            {
+                return ConversionJobFactory.CreateDedicatedJob(conversionPreset, inputFilePath);
+            }
+
+            ConversionRoute route = RoutePlanner.Instance.FindRoute(inputFileExtension, conversionPreset.OutputExtension);
+            bool isDedicatedJobEnough = route != null && route.Steps.Count == 1 && route.Steps[0].Recipe.Engine == RecipeEngine.Dedicated;
+            bool isWorthATry = route == null && Helpers.IsOutputTypeCompatibleWithCategory(conversionPreset.OutputType, Helpers.GetExtensionCategory(inputFileExtension));
+            if (conversionPreset.OutputType != OutputType.Other && (isDedicatedJobEnough || isWorthATry))
+            {
+                return ConversionJobFactory.CreateDedicatedJob(conversionPreset, inputFilePath);
+            }
+
+            return new ConversionJob_Route(conversionPreset, inputFilePath, route);
+        }
+
+        /// <summary>
+        /// Create one of the jobs that have their own conversion settings (ffmpeg, ImageMagick, Microsoft Office...).
+        /// </summary>
+        /// <param name="conversionPreset">The conversion preset.</param>
+        /// <param name="inputFilePath">The file to convert.</param>
+        /// <returns>The conversion job.</returns>
+        public static ConversionJob CreateDedicatedJob(ConversionPreset conversionPreset, string inputFilePath)
         {
             string inputFileExtension = System.IO.Path.GetExtension(inputFilePath);
             inputFileExtension = inputFileExtension.ToLowerInvariant().Substring(1, inputFileExtension.Length - 1);
@@ -52,6 +86,18 @@ namespace FileConverter.ConversionJobs
             }
             
             return new ConversionJob_FFMPEG(conversionPreset, inputFilePath);
+        }
+
+        private static bool HasDedicatedJob(OutputType outputType, string inputFileExtension)
+        {
+            string category = Helpers.GetExtensionCategory(inputFileExtension);
+            if (category == Helpers.InputCategoryNames.Misc || !Helpers.IsOutputTypeCompatibleWithCategory(outputType, category))
+            {
+                return false;
+            }
+
+            ConversionJob_Office.ApplicationName officeApplication = Helpers.GetOfficeApplicationCompatibleWithExtension(inputFileExtension);
+            return officeApplication == ConversionJob_Office.ApplicationName.None || Helpers.IsMicrosoftOfficeApplicationAvailable(officeApplication);
         }
     }
 }

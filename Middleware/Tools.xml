@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!--
     Third-party programs bundled with File Converter.
 
@@ -181,14 +181,6 @@
         <Keep Path="licenses" />
         <License Path="LICENSE" />
         <License Path="licenses" />
-    </Tool>
-
-    <Tool Id="dvisvgm" Name="dvisvgm" Version="3.6.1" License="GPL-3.0-or-later" Homepage="https://dvisvgm.de/" Source="https://github.com/mgieseki/dvisvgm/tree/3.6.1">
-        <Download Type="zip" Url="https://github.com/mgieseki/dvisvgm/releases/download/3.6.1/dvisvgm-3.6.1-win64.zip" Sha256="0fedc0a9511c0e1ae67cd5905a3c2371d3629215fb5aafbfd1dcfaa32f2bdb99" />
-        <Keep Path="dvisvgm.exe" />
-        <Keep Path="ttfautohint.dll" />
-        <Keep Path="COPYING" />
-        <License Path="COPYING" />
     </Tool>
 
     <!-- 32-bit build: needs the Visual C++ 2015-2022 x86 runtime. Only the command-line programs are kept (not the DjView viewer). -->

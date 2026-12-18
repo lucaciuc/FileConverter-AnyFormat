@@ -26,6 +26,7 @@ namespace FileConverter
 
     using CommunityToolkit.Mvvm.DependencyInjection;
 
+    using FileConverter.ConversionEngine;
     using FileConverter.ConversionJobs;
     using FileConverter.Services;
     using FileConverter.ViewModels;
@@ -246,6 +247,7 @@ namespace FileConverter
             // Parse arguments.
             List<string> filePaths = new List<string>();
             string conversionPresetName = null;
+            string outputFormat = null;
             for (int index = 1; index < args.Length; index++)
             {
                 string argument = args[index];
@@ -332,6 +334,31 @@ namespace FileConverter
                             index++;
                             break;
 
+                        case "output-format":
+                            if (index >= args.Length - 1)
+                            {
+                                Debug.LogError(errorCode: 0x10, $"Invalid format.");
+                                Application.AskForShutdown();
+                                return;
+                            }
+
+                            outputFormat = args[index + 1];
+                            index++;
+                            break;
+
+                        case "show-route":
+                            if (index >= args.Length - 2)
+                            {
+                                Debug.LogError(errorCode: 0x11, $"Invalid format.");
+                                Application.AskForShutdown();
+                                return;
+                            }
+
+                            ConversionRoute route = RoutePlanner.Instance.FindRoute(args[index + 1], args[index + 2]);
+                            Console.WriteLine(route?.ToString() ?? $"No route from {args[index + 1]} to {args[index + 2]}.");
+                            Application.AskForShutdown();
+                            return;
+
                         case "input-files":
                             if (index >= args.Length - 1)
                             {
@@ -380,10 +407,10 @@ namespace FileConverter
                 }
             }
 
-            this.RunConversions(filePaths, conversionPresetName);
+            this.RunConversions(filePaths, conversionPresetName, outputFormat);
         }
 
-        private void RunConversions(List<string> filePaths, string conversionPresetName)
+        private void RunConversions(List<string> filePaths, string conversionPresetName, string outputFormat)
         {
             ISettingsService settingsService = Ioc.Default.GetRequiredService<ISettingsService>();
             if (settingsService.Settings == null)
@@ -413,6 +440,10 @@ namespace FileConverter
                     Application.AskForShutdown();
                     return;
                 }
+            }
+            else if (!string.IsNullOrEmpty(outputFormat))
+            {
+                conversionPreset = ConversionPreset.CreateForExtension(outputFormat);
             }
 
             if (conversionPreset != null)

@@ -261,6 +261,11 @@ namespace FileConverter.ConversionJobs
                         int audioEncodingBitrate = this.ConversionPreset.GetSettingsValue<int>(ConversionPreset.ConversionSettingKeys.AudioBitrate);
 
                         Helpers.HardwareAccelerationMode hwAccel = settingsService.Settings.HardwareAccelerationMode;
+                        if (hwAccel == Helpers.HardwareAccelerationMode.CUDA && Path.GetExtension(this.InputFilePath).ToLowerInvariant() == ".gif")
+                        {
+                            // Graphics cards can't decode gif files.
+                            hwAccel = Helpers.HardwareAccelerationMode.Off;
+                        }
 
                         string transformArgs = ConversionJob_FFMPEG.ComputeTransformArgs(this.ConversionPreset, hwAccel);
                         string videoFilteringArgs = ConversionJob_FFMPEG.Encapsulate("-vf", transformArgs);

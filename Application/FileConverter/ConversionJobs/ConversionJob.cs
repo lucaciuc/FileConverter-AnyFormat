@@ -222,8 +222,7 @@ namespace FileConverter.ConversionJobs
 
             string extension = System.IO.Path.GetExtension(this.initialInputPath);
             extension = extension.Substring(1, extension.Length - 1);
-            string extensionCategory = Helpers.GetExtensionCategory(extension);
-            if (!Helpers.IsOutputTypeCompatibleWithCategory(this.ConversionPreset.OutputType, extensionCategory))
+            if (!this.IsInputExtensionSupported(extension))
             {
                 this.ConversionFailed(Properties.Resources.ErrorInputTypeIncompatibleWithOutputType);
                 return;
@@ -376,6 +375,33 @@ namespace FileConverter.ConversionJobs
 
             this.CancelIsRequested = true;
             this.ConversionFailed(Properties.Resources.ErrorCanceled);
+        }
+
+        protected virtual bool IsInputExtensionSupported(string extension)
+        {
+            return Helpers.IsOutputTypeCompatibleWithCategory(this.ConversionPreset.OutputType, Helpers.GetExtensionCategory(extension));
+        }
+
+        /// <summary>
+        /// Generate the output paths again, for jobs that only know how many files they produce at the end of the conversion.
+        /// </summary>
+        /// <param name="outputFilesCount">The number of output files.</param>
+        protected void RegenerateOutputFilePaths(int outputFilesCount)
+        {
+            string[] paths = new string[outputFilesCount];
+            for (int index = 0; index < paths.Length; index++)
+            {
+                string path = this.ConversionPreset.GenerateOutputFilePath(this.initialInputPath, index + 1, paths.Length);
+                if (!PathHelpers.IsPathValid(path) || !PathHelpers.CreateFolders(path))
+                {
+                    throw new Exception(Properties.Resources.ErrorInvalidOutputPath);
+                }
+
+                paths[index] = PathHelpers.GenerateUniquePath(path, paths);
+            }
+
+            this.OutputFilePaths = paths;
+            this.CurrentOutputFilePathIndex = 0;
         }
 
         protected virtual int GetOutputFilesCount()

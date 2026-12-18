@@ -148,6 +148,12 @@
             <Component Guid="{AD58807A-2AE2-48BE-AB55-9BDE9BBE37F3}">
                 <File Id="Settings.default.xml" Source="$(var.FileConverter.ProjectDir)\Settings.default.xml" KeyPath="yes" />
             </Component>
+            <Component Guid="{A683BA1E-F451-4891-8789-36ED20D059E4}">
+                <File Id="Recipes.xml" Source="$(var.FileConverter.ProjectDir)\ConversionEngine\Recipes.xml" KeyPath="yes" />
+            </Component>
+            <Component Guid="{8D14693B-A475-47AD-98BF-2172359F91CE}">
+                <File Id="Recipes.LICENSE.txt" Source="$(var.FileConverter.ProjectDir)\ConversionEngine\Recipes.LICENSE.txt" KeyPath="yes" />
+            </Component>
             <Component Guid="{FF6ADF7B-20A1-4222-8949-DD39D315CBEC}">
                 <File Id="README.md" Source="..\README.md" KeyPath="yes" />
             </Component>

@@ -15,6 +15,13 @@ namespace FileConverter.ConversionJobs
         private bool isInputFilePdf;
         private int pageCount;
 
+        static ConversionJob_ImageMagick()
+        {
+            // Must be done before any pdf is read (GetOutputFilesCount is called before Initialize).
+            string applicationDirectory = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+            MagickNET.SetGhostscriptDirectory(System.IO.Path.Combine(applicationDirectory, "Tools", "ghostscript", "bin"));
+        }
+
         public ConversionJob_ImageMagick() : base()
         {
         }
@@ -23,12 +30,31 @@ namespace FileConverter.ConversionJobs
         {
         }
 
+        /// <summary>
+        /// Convert an image between any formats ImageMagick supports, chosen from the files extensions.
+        /// </summary>
+        /// <param name="inputFilePath">The image to convert.</param>
+        /// <param name="outputFilePath">The converted image.</param>
+        public static void ConvertFile(string inputFilePath, string outputFilePath)
+        {
+            MagickReadSettings settings = new MagickReadSettings
+            {
+                Density = new Density(BaseDpiForPdfConversion),
+                FrameIndex = 0,
+                FrameCount = 1,
+            };
+
+            using (MagickImage image = new MagickImage(inputFilePath, settings))
+            {
+                // The orientation tag of photos is lost or ignored by many formats.
+                image.AutoOrient();
+                image.Write(outputFilePath);
+            }
+        }
+
         protected override void Initialize()
         {
             base.Initialize();
-
-            string applicationDirectory = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-            MagickNET.SetGhostscriptDirectory(System.IO.Path.Combine(applicationDirectory, "Tools", "ghostscript", "bin"));
 
             this.isInputFilePdf = System.IO.Path.GetExtension(this.InputFilePath).ToLowerInvariant() == ".pdf";
 

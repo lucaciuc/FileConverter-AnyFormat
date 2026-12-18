@@ -23,5 +23,10 @@ namespace FileConverter
         Wav,
         Webm,
         Webp,
+
+        /// <summary>
+        /// Any format that has no dedicated settings. The extension is in <see cref="ConversionPreset.OutputExtension"/>.
+        /// </summary>
+        Other,
     }
 }
