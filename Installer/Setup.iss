@@ -58,6 +58,10 @@ Type: files; Name: "{app}\*.old"
 ; The programs can have other files in this version.
 Type: filesandordirs; Name: "{app}\Tools"
 
+[UninstallDelete]
+; The programs can write files in their folder.
+Type: filesandordirs; Name: "{app}\Tools"
+
 [Files]
 Source: "{#BinDirectory}\*"; DestDir: "{app}"; Excludes: "\*.pdb,\Magick.Native-Q16-arm64.dll,\Magick.Native-Q16-x86.dll"; Flags: recursesubdirs ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion

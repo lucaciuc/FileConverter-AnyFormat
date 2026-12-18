@@ -94,6 +94,9 @@ namespace FileConverter.ConversionEngine
                 StandardErrorEncoding = Encoding.UTF8,
             };
 
+            // The scripts of LibreOffice and Inkscape would write their compiled version in the installation folder.
+            startInfo.EnvironmentVariables["PYTHONDONTWRITEBYTECODE"] = "1";
+
             if (!string.IsNullOrEmpty(command.Environment))
             {
                 string[] nameAndValue = command.Environment.Split(new[] { '=' }, 2);
