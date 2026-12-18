@@ -37,6 +37,30 @@ For the installer:
   * [Community Visual Studio Extension](https://marketplace.visualstudio.com/items?itemName=FireGiant.FireGiantHeatWaveDev17)
 * [Windows SDK Signing Tools for Desktop Apps](https://developer.microsoft.com/fr-fr/windows/downloads/windows-10-sdk)
 
+### Third-party programs
+
+File Converter bundles third-party programs (FFmpeg, Ghostscript, LibreOffice, Pandoc...) listed in `Middleware/Tools.xml`. They are not stored in git: download them once before building.
+
+```
+powershell -ExecutionPolicy Bypass -File Middleware\Fetch-Tools.ps1
+```
+
+The script checks each download against the SHA-256 recorded in `Tools.xml`, unpacks it into `Middleware\Tools` without running any installer, and writes the list of licenses in `Middleware\Tools\THIRD-PARTY-NOTICES.md`. It downloads about 1.3 GB the first time; later runs only fetch what changed.
+
+Clone the repository in a short path (for example `C:\dev\FileConverter`): some programs have folder trees deep enough to exceed the Windows path length limit.
+
+To add or update a program, edit `Tools.xml` with an empty `Sha256` and run the script with `-Pin` to record it.
+
+### Building without Visual Studio
+
+`Build.ps1` builds File Converter with any .NET SDK folder (an extracted SDK zip is enough, nothing to install):
+
+```
+powershell -ExecutionPolicy Bypass -File Build.ps1 -DotnetPath C:\path\to\dotnet\dotnet.exe
+```
+
+Add `-Configuration Release` for a release build and `-Installer` to also build the MSI. The script downloads the .NET Framework 4.8 reference assemblies from nuget.org and keeps NuGet packages and SDK caches in `%TEMP%\fc-tools\build-env`. `Build.Portable.targets` supplies what Visual Studio's MSBuild adds for these projects (NuGet references, XAML compilation, satellite assemblies); Visual Studio builds do not use it.
+
 ## Thanks
 
 Thanks to all the contributors of File Converter project.
@@ -70,16 +94,16 @@ Thanks to all the contributors of File Converter project.
 
 ## Middlewares
 
-File converter uses the following middlewares:
+File converter uses the following middlewares. The bundled programs, with their versions and licenses, are listed in `Middleware/Tools.xml`.
 
-**ffmpeg** (v8.0.1) as file conversion software.
+**ffmpeg** (v8.0.1, gyan.dev full build) as file conversion software.
 Thanks to ffmpeg devs for this awesome open source file conversion tool. [Web site link](https://ffmpeg.org)
 
 **ImageMagick** (v14.10) as image edition and conversion software.
 Thanks to image magick devs for this awesome open source image edition software suite.  [Web site link](http://imagemagick.net)
 And thanks to dlemstra for the C# wrapper of this software. [Github link](https://github.com/ImageMagick/ImageMagick)
 
-**Ghostscript** (10.02.1) as pdf edition software.
+**Ghostscript** (10.08.0) as pdf edition software.
 Thanks to ghostscript devs. [Download link](https://www.ghostscript.com/download/gsdnld.html)
 
 **SharpShell** to easily create windows context menu extensions.

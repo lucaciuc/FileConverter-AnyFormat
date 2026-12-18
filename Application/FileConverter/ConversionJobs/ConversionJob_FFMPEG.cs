@@ -52,7 +52,7 @@ namespace FileConverter.ConversionJobs
             get
             {
                 string applicationDirectory = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-                return System.IO.Path.Combine(applicationDirectory, "ffmpeg.exe");
+                return System.IO.Path.Combine(applicationDirectory, "Tools", "ffmpeg", "bin", "ffmpeg.exe");
             }
         }
 

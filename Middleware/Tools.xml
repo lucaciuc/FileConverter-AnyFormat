@@ -1,0 +1,208 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Third-party programs bundled with File Converter.
+
+    Run Middleware\Fetch-Tools.ps1 to download them into Middleware\Tools\<Id>\. They are not committed to git:
+    several are larger than GitHub's 100 MB file limit.
+
+    <Tool>      Id is the folder name under Tools\. License is an SPDX license expression.
+    <Download>  Type is one of:
+                  zip   a zip archive,
+                  7z    a 7z archive,
+                  nsis  an NSIS installer, unpacked with 7-Zip without running it,
+                  msi   a Windows Installer package, unpacked with an administrative install (msiexec /a),
+                  file  a file copied as is (SaveAs renames it).
+                Sha256 is checked on every run. When it is empty, Fetch-Tools.ps1 -Pin records it (trust on first use).
+                Root is the folder inside the first download to use as the tool folder (wildcards allowed).
+                Downloads after the first one are copied into the tool folder (license files for example).
+    <Keep>      Paths relative to Root (wildcards allowed) to keep. Without any <Keep>, everything is kept.
+    <Remove>    Paths to delete once <Keep> is applied.
+    <License>   License files that must be present in the tool folder. They are listed in THIRD-PARTY-NOTICES.md.
+-->
+<Tools>
+    <!-- 7-Zip comes first: it unpacks the zip, 7z and NSIS downloads. -->
+    <Tool Id="7zip" Name="7-Zip" Version="26.05" License="LGPL-2.1-or-later AND BSD-3-Clause AND LicenseRef-unRAR" Homepage="https://www.7-zip.org/" Source="https://www.7-zip.org/download.html">
+        <Download Type="msi" Url="https://www.7-zip.org/a/7z2605-x64.msi" Sha256="3fe4ab99fa15629c652944309a2b2bc6e41fc933fc6b63f5df1ebcf3aea68263" Root="Files\7-Zip" />
+        <Keep Path="7z.exe" />
+        <Keep Path="7z.dll" />
+        <Keep Path="License.txt" />
+        <Keep Path="readme.txt" />
+        <License Path="License.txt" />
+    </Tool>
+
+    <Tool Id="ffmpeg" Name="FFmpeg (gyan.dev full build)" Version="8.0.1" License="GPL-3.0-or-later" Homepage="https://www.gyan.dev/ffmpeg/builds/" Source="https://github.com/FFmpeg/FFmpeg/tree/n8.0.1">
+        <Download Type="7z" Url="https://github.com/GyanD/codexffmpeg/releases/download/8.0.1/ffmpeg-8.0.1-full_build.7z" Sha256="42edab4b9241ff1184b26d5f4545322227589713a7e56cf4459c4c4e30ccaaac" Root="ffmpeg-8.0.1-full_build" />
+        <Keep Path="bin\ffmpeg.exe" />
+        <Keep Path="bin\ffprobe.exe" />
+        <Keep Path="LICENSE" />
+        <Keep Path="README.txt" />
+        <License Path="LICENSE" />
+    </Tool>
+
+    <!-- Needs the Visual C++ 2015-2022 x64 runtime, like the Ghostscript File Converter shipped before. -->
+    <Tool Id="ghostscript" Name="Ghostscript" Version="10.08.0" License="AGPL-3.0-or-later" Homepage="https://www.ghostscript.com/" Source="https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/tag/gs10080">
+        <Download Type="nsis" Url="https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/gs10080w64.exe" Sha256="52a91b8bf09298788d7a57b9206127026c23eacd75405f0a131e26dc381dce50" />
+        <Keep Path="bin\gsdll64.dll" />
+        <Keep Path="bin\gswin64c.exe" />
+        <Keep Path="doc\COPYING" />
+        <License Path="doc\COPYING" />
+    </Tool>
+
+    <Tool Id="pandoc" Name="Pandoc" Version="3.13" License="GPL-2.0-or-later" Homepage="https://pandoc.org/" Source="https://github.com/jgm/pandoc/tree/3.13">
+        <Download Type="zip" Url="https://github.com/jgm/pandoc/releases/download/3.13/pandoc-3.13-windows-x86_64.zip" Sha256="23e1f2e978a3df80db8bf65c9c59534f41a23140480cfb4f783a882ab7dc6a4e" Root="pandoc-3.13" />
+        <Keep Path="pandoc.exe" />
+        <Keep Path="COPYRIGHT.txt" />
+        <Keep Path="COPYING.rtf" />
+        <License Path="COPYRIGHT.txt" />
+        <License Path="COPYING.rtf" />
+    </Tool>
+
+    <!-- Lets Pandoc write PDF files (pandoc pdf-engine=typst). -->
+    <Tool Id="typst" Name="Typst" Version="0.15.1" License="Apache-2.0" Homepage="https://typst.app/" Source="https://github.com/typst/typst/tree/v0.15.1">
+        <Download Type="zip" Url="https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-pc-windows-msvc.zip" Sha256="19ce3551153c2fe7ee9fa2f95208310c8f4d3209fedb699e0333faf8913f6736" Root="typst-x86_64-pc-windows-msvc" />
+        <Keep Path="typst.exe" />
+        <Keep Path="LICENSE" />
+        <Keep Path="NOTICE" />
+        <License Path="LICENSE" />
+        <License Path="NOTICE" />
+    </Tool>
+
+    <!-- The Windows release only has the library (no command-line program): File Converter calls its C API. Needs the Visual C++ 2015-2022 x64 runtime. -->
+    <Tool Id="assimp" Name="Assimp" Version="6.0.5" License="BSD-3-Clause" Homepage="https://www.assimp.org/" Source="https://github.com/assimp/assimp/tree/v6.0.5">
+        <Download Type="zip" Url="https://github.com/assimp/assimp/releases/download/v6.0.5/windows-x64-v6.0.5.zip" Sha256="1ab3ac83e75e64bf3fb2b67e43c3b8436b49e25a212aa0c65813415a098d7c41" Root="Release" />
+        <Download Type="file" Url="https://raw.githubusercontent.com/assimp/assimp/v6.0.5/LICENSE" Sha256="21195d410708b82757d3e34c3a40c427f6e59339da862e9480d4fcdc79b7a1bd" />
+        <Keep Path="assimp-vc143-mt.dll" />
+        <License Path="LICENSE" />
+    </Tool>
+
+    <Tool Id="libreoffice" Name="LibreOffice" Version="26.8.2" License="MPL-2.0" Homepage="https://www.libreoffice.org/" Source="https://www.libreoffice.org/about-us/source-code/">
+        <Download Type="msi" Url="https://download.documentfoundation.org/libreoffice/stable/26.8.2/win/x86_64/LibreOffice_26.8.2_Win_x86-64.msi" Sha256="ff4b911403b67ee9e6249f820f9782c44bb32c94fdaa45b0da53a8e419e5307a" />
+        <!-- Offline help and readmes are not needed to convert files. System and System64 hold the Visual C++ runtime that
+             the LibreOffice installer puts in Windows: like Ghostscript, LibreOffice uses the runtime installed on the computer. -->
+        <Remove Path="help" />
+        <Remove Path="readmes" />
+        <Remove Path="System" />
+        <Remove Path="System64" />
+        <Remove Path="update-settings.ini" />
+        <License Path="LICENSE.html" />
+        <License Path="license.txt" />
+        <License Path="NOTICE" />
+    </Tool>
+
+    <Tool Id="calibre" Name="calibre" Version="9.17.0" License="GPL-3.0-or-later" Homepage="https://calibre-ebook.com/" Source="https://github.com/kovidgoyal/calibre/tree/v9.17.0">
+        <Download Type="msi" Url="https://download.calibre-ebook.com/9.17.0/calibre-64bit-9.17.0.msi" Sha256="a91ea9b26af6cd057d8b193b86edb66d1535f7c5cb0a106965fa74f8168a6bd5" Root="PFiles64\Calibre2" />
+        <License Path="LICENSE" />
+    </Tool>
+
+    <Tool Id="inkscape" Name="Inkscape" Version="1.4.4" License="GPL-3.0-or-later" Homepage="https://inkscape.org/" Source="https://gitlab.com/inkscape/inkscape/-/tree/INKSCAPE_1_4_4">
+        <Download Type="msi" Url="https://media.inkscape.org/dl/resources/file/inkscape-1.4.4_2026-05-05_dcaf3e7-x64.signed_xMx7DJV.msi" Sha256="2fa033e95113ae83d6430b2479e7e63e4266d0632a5b03f99ee3db9360e3b8b8" Root="PFiles64\Inkscape" />
+        <!-- Tutorials, examples, translations, developer headers and debugger scripts are not needed to convert files. -->
+        <Remove Path="share\inkscape\tutorials" />
+        <Remove Path="share\inkscape\examples" />
+        <Remove Path="share\locale" />
+        <Remove Path="share\gdb" />
+        <Remove Path="include" />
+        <Remove Path="*.bat" />
+        <License Path="share\inkscape\doc\COPYING" />
+        <License Path="share\inkscape\doc\LICENSE" />
+    </Tool>
+
+    <Tool Id="tesseract" Name="Tesseract OCR (UB Mannheim build)" Version="5.4.0.20240606" License="Apache-2.0" Homepage="https://github.com/UB-Mannheim/tesseract/wiki" Source="https://github.com/tesseract-ocr/tesseract/tree/5.4.0">
+        <Download Type="nsis" Url="https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe" Sha256="c885fff6998e0608ba4bb8ab51436e1c6775c2bafc2559a19b423e18678b60c9" />
+        <Keep Path="tesseract.exe" />
+        <Keep Path="*.dll" />
+        <Keep Path="tessdata" />
+        <Keep Path="doc" />
+        <!-- Java viewer used by the model training tools. -->
+        <Remove Path="tessdata\*.jar" />
+        <License Path="doc\LICENSE" />
+    </Tool>
+
+    <Tool Id="whisper" Name="Whisper speech recognition model (ggml base)" Version="base" License="MIT" Homepage="https://github.com/ggml-org/whisper.cpp" Source="https://huggingface.co/ggerganov/whisper.cpp">
+        <Download Type="file" Url="https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin" Sha256="60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe" />
+        <Download Type="file" Url="https://raw.githubusercontent.com/openai/whisper/v20240930/LICENSE" Sha256="b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d" />
+        <License Path="LICENSE" />
+    </Tool>
+
+    <Tool Id="vtracer" Name="VTracer" Version="1.0.0-alpha.4" License="MIT" Homepage="https://www.visioncortex.org/vtracer/" Source="https://github.com/visioncortex/vtracer/tree/1.0.0-alpha.4">
+        <Download Type="zip" Url="https://github.com/visioncortex/vtracer/releases/download/1.0.0-alpha.4/vtracer-x86_64-pc-windows-msvc.zip" Sha256="8eadb5529864265f003f791ad9cb128e1b9b8b8af8c21016f38b04706bcf3531" />
+        <Download Type="file" Url="https://raw.githubusercontent.com/visioncortex/vtracer/1.0.0-alpha.4/LICENSE" Sha256="81ee739f355765c110fc89feff14ffffce829901f96ba811fd0b65a41a8636c7" />
+        <License Path="LICENSE" />
+    </Tool>
+
+    <Tool Id="potrace" Name="Potrace" Version="1.16" License="GPL-2.0-or-later" Homepage="https://potrace.sourceforge.net/" Source="https://potrace.sourceforge.net/download/1.16/potrace-1.16.tar.gz">
+        <Download Type="zip" Url="https://potrace.sourceforge.net/download/1.16/potrace-1.16.win64.zip" Sha256="63699f9885b5ed053977fd94452a7bdbb77ee62b77bf28a3f17b2f14b9b9c65d" Root="potrace-1.16.win64" />
+        <Keep Path="potrace.exe" />
+        <Keep Path="mkbitmap.exe" />
+        <Keep Path="COPYING" />
+        <Keep Path="AUTHORS" />
+        <License Path="COPYING" />
+    </Tool>
+
+    <Tool Id="resvg" Name="resvg" Version="0.49.0" License="Apache-2.0 OR MIT" Homepage="https://github.com/linebender/resvg" Source="https://github.com/linebender/resvg/tree/v0.49.0">
+        <Download Type="zip" Url="https://github.com/linebender/resvg/releases/download/v0.49.0/resvg-win-x86_64.zip" Sha256="38af9631b37e61118a32a5ef31e6be6af083eda63b4c17ffc4fdc63e449277df" />
+        <Download Type="file" Url="https://raw.githubusercontent.com/linebender/resvg/v0.49.0/LICENSE-APACHE" Sha256="a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9" />
+        <Download Type="file" Url="https://raw.githubusercontent.com/linebender/resvg/v0.49.0/LICENSE-MIT" Sha256="f5d934dc281b44e0003ee461ac740b18b6629a454decd872c774d34e4ee0b21d" />
+        <License Path="LICENSE-APACHE" />
+        <License Path="LICENSE-MIT" />
+    </Tool>
+
+    <Tool Id="miller" Name="Miller" Version="6.22.0" License="BSD-2-Clause" Homepage="https://miller.readthedocs.io/" Source="https://github.com/johnkerl/miller/tree/v6.22.0">
+        <Download Type="zip" Url="https://github.com/johnkerl/miller/releases/download/v6.22.0/miller-6.22.0-windows-amd64.zip" Sha256="a8b7f5fe321528d181c771948f631115b9c17a8ebdf1c5809de835349a9dd304" Root="miller-6.22.0-windows-amd64" />
+        <Keep Path="mlr.exe" />
+        <Keep Path="LICENSE.txt" />
+        <License Path="LICENSE.txt" />
+    </Tool>
+
+    <Tool Id="dasel" Name="Dasel" Version="3.11.2" License="MIT" Homepage="https://github.com/TomWright/dasel" Source="https://github.com/TomWright/dasel/tree/v3.11.2">
+        <Download Type="file" Url="https://github.com/TomWright/dasel/releases/download/v3.11.2/dasel_windows_amd64.exe" Sha256="7f37a5aba88c702884edca3bcf2ad0a67b3f2533cbfbf1f6bc414e25e2fe1d24" SaveAs="dasel.exe" />
+        <Download Type="file" Url="https://raw.githubusercontent.com/TomWright/dasel/v3.11.2/LICENSE" Sha256="9ef843c5508932baa0632243d2bbda06e85d192e7af3bd36aa7c8be24732e67d" />
+        <License Path="LICENSE" />
+    </Tool>
+
+    <Tool Id="poppler" Name="Poppler" Version="26.09.0" License="GPL-2.0-or-later" Homepage="https://poppler.freedesktop.org/" Source="https://gitlab.freedesktop.org/poppler/poppler/-/tree/poppler-26.09.0">
+        <Download Type="zip" Url="https://github.com/oschwartz10612/poppler-windows/releases/download/v26.09.0-0/Release-26.09.0-0.zip" Sha256="7a6f256a0ddf7536182246a5733331bf4677cbcc34f4663774947ad34556c8d0" Root="poppler-26.09.0" />
+        <Download Type="file" Url="https://gitlab.freedesktop.org/poppler/poppler/-/raw/poppler-26.09.0/COPYING" Sha256="ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6" />
+        <Download Type="file" Url="https://gitlab.freedesktop.org/poppler/poppler/-/raw/poppler-26.09.0/COPYING3" Sha256="8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903" />
+        <!-- Library\bin has the programs, share\poppler the encoding data. Needs the Visual C++ 2015-2022 x64 runtime. -->
+        <Keep Path="Library\bin" />
+        <Keep Path="share" />
+        <License Path="COPYING" />
+        <License Path="COPYING3" />
+    </Tool>
+
+    <Tool Id="libjxl" Name="libjxl (JPEG XL tools)" Version="0.12.0" License="BSD-3-Clause" Homepage="https://jpeg.org/jpegxl/" Source="https://github.com/libjxl/libjxl/tree/v0.12.0">
+        <Download Type="zip" Url="https://github.com/libjxl/libjxl/releases/download/v0.12.0/jxl-x64-windows-static.zip" Sha256="3025d7e308390796d20492322e606bc92decaee7b6bc99d3f7547870ae5db7de" Root="x64-windows-static" />
+        <Download Type="file" Url="https://raw.githubusercontent.com/libjxl/libjxl/v0.12.0/LICENSE" Sha256="8405932022a556380c2d8c272eff154a923feb197233f348ce5f7334fb0a5ede" />
+        <Keep Path="bin\cjxl.exe" />
+        <Keep Path="bin\djxl.exe" />
+        <Keep Path="bin\jxlinfo.exe" />
+        <!-- Licenses of the libraries built into the programs. -->
+        <Keep Path="licenses" />
+        <License Path="LICENSE" />
+        <License Path="licenses" />
+    </Tool>
+
+    <Tool Id="dvisvgm" Name="dvisvgm" Version="3.6.1" License="GPL-3.0-or-later" Homepage="https://dvisvgm.de/" Source="https://github.com/mgieseki/dvisvgm/tree/3.6.1">
+        <Download Type="zip" Url="https://github.com/mgieseki/dvisvgm/releases/download/3.6.1/dvisvgm-3.6.1-win64.zip" Sha256="0fedc0a9511c0e1ae67cd5905a3c2371d3629215fb5aafbfd1dcfaa32f2bdb99" />
+        <Keep Path="dvisvgm.exe" />
+        <Keep Path="ttfautohint.dll" />
+        <Keep Path="COPYING" />
+        <License Path="COPYING" />
+    </Tool>
+
+    <!-- 32-bit build: needs the Visual C++ 2015-2022 x86 runtime. Only the command-line programs are kept (not the DjView viewer). -->
+    <Tool Id="djvulibre" Name="DjVuLibre" Version="3.5.29" License="GPL-2.0-or-later" Homepage="https://djvu.sourceforge.net/" Source="https://sourceforge.net/projects/djvu/files/DjVuLibre/3.5.29/">
+        <Download Type="nsis" Url="https://downloads.sourceforge.net/project/djvu/DjVuLibre_Windows/3.5.29%2B4.12/DjVuLibre-3.5.29_DjView-4.12_Setup.exe" Sha256="92233fbf891c63f3fb7a0b5e1ce108baa4c29a40c89a442d1313f883aae84670" />
+        <Keep Path="*.exe" />
+        <Keep Path="libdjvulibre.dll" />
+        <Keep Path="libjpeg.dll" />
+        <Keep Path="libtiff.dll" />
+        <Keep Path="libz.dll" />
+        <Keep Path="COPYING.txt" />
+        <Remove Path="djview.exe" />
+        <Remove Path="uninst.exe" />
+        <Remove Path="vcredist_x86.exe" />
+        <License Path="COPYING.txt" />
+    </Tool>
+</Tools>

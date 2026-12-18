@@ -28,7 +28,7 @@ namespace FileConverter.ConversionJobs
             base.Initialize();
 
             string applicationDirectory = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-            MagickNET.SetGhostscriptDirectory(applicationDirectory);
+            MagickNET.SetGhostscriptDirectory(System.IO.Path.Combine(applicationDirectory, "Tools", "ghostscript", "bin"));
 
             this.isInputFilePdf = System.IO.Path.GetExtension(this.InputFilePath).ToLowerInvariant() == ".pdf";
 

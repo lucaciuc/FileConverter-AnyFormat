@@ -7,11 +7,13 @@
       
         <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A later version of [ProductName] is already installed. Setup will now exit." />
         
-        <Media Id="1" Cabinet="CabFile.cab" EmbedCab="yes" />
+        <!-- The bundled programs weigh more than a gigabyte: let WiX spread the files over several cabinets. -->
+        <MediaTemplate EmbedCab="yes" />
 
         <Feature Id="Application" Title="Installer" Level="1">
             <ComponentGroupRef Id="ProductComponents" />
             <ComponentGroupRef Id="Languages" />
+            <ComponentGroupRef Id="Tools" />
         </Feature>
 
         <CustomAction Id="InstallShell" ExeCommand="--register-shell-extension &quot;[INSTALLFOLDER]FileConverterExtension.dll&quot;" Execute="deferred" Return="check" Impersonate="no" FileRef="FileConverter.exe" />
@@ -128,15 +130,7 @@
               <File Id="Magick.NET.dll" Source="$(var.FileConverter.TargetDir)Magick.NET-Q16-AnyCPU.dll" KeyPath="yes" Checksum="yes" />
             </Component>
           
-            <Component Guid="{BEEAAC73-C479-4080-83B1-2B1448C7378C}">
-                <File Id="ffmpeg.exe" Source="$(var.FileConverter.TargetDir)ffmpeg.exe" KeyPath="yes" Checksum="yes" />
-            </Component>
-            <Component Guid="{6925974E-AFE0-4833-B797-36AE33DF9D4D}">
-                <File Id="gsdll64.dll" Source="$(var.FileConverter.TargetDir)gsdll64.dll" KeyPath="yes" Checksum="yes" />
-            </Component>
-            <Component Guid="{DC549AF7-6004-423E-BFE3-3508F4AC4682}">
-                <File Id="gswin64c.exe" Source="$(var.FileConverter.TargetDir)gswin64c.exe" KeyPath="yes" Checksum="yes" />
-            </Component>
+            <!-- ffmpeg, Ghostscript and the other bundled programs are in the Tools component group (see Installer.wixproj). -->
             <Component Guid="{12B808AB-C4E3-4B0D-B34B-0124C75B2279}">
                 <File Id="Markdown.Xaml.dll" KeyPath="yes" Source="$(var.FileConverter.TargetDir)Markdown.Xaml.dll" Checksum="yes" />
             </Component>

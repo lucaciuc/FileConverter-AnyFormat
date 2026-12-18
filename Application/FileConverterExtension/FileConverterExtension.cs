@@ -101,7 +101,7 @@ namespace FileConverterExtension
             ToolStripMenuItem fileConverterItem = new ToolStripMenuItem
             {
                 Text = "File Converter",
-                Image = new Icon(Properties.Resources.ApplicationIcon, SystemInformation.SmallIconSize).ToBitmap(),
+                Image = new Icon(new MemoryStream(Properties.Resources.ApplicationIcon), SystemInformation.SmallIconSize).ToBitmap(),
             };
 
             int menuItemIndex = 0;
@@ -121,7 +121,7 @@ namespace FileConverterExtension
                             {
                                 Name = folder,
                                 Text = folder,
-                                Image = new Icon(Properties.Resources.FolderIcon, SystemInformation.SmallIconSize).ToBitmap(),
+                                Image = new Icon(new MemoryStream(Properties.Resources.FolderIcon), SystemInformation.SmallIconSize).ToBitmap(),
                             };
 
                             root.DropDownItems.Add(folderItem);
@@ -158,7 +158,7 @@ namespace FileConverterExtension
 
                 if (displayPresetIcons)
                 {
-                    subItem.Image = new Icon(Properties.Resources.PresetIcon, SystemInformation.SmallIconSize).ToBitmap();
+                    subItem.Image = new Icon(new MemoryStream(Properties.Resources.PresetIcon), SystemInformation.SmallIconSize).ToBitmap();
                 }
 
                 root.DropDownItems.Add(subItem);
@@ -174,7 +174,7 @@ namespace FileConverterExtension
                 ToolStripMenuItem subItem = new ToolStripMenuItem
                 {
                     Text = "Configure presets...",
-                    Image = new Icon(Properties.Resources.SettingsIcon, SystemInformation.SmallIconSize).ToBitmap(),
+                    Image = new Icon(new MemoryStream(Properties.Resources.SettingsIcon), SystemInformation.SmallIconSize).ToBitmap(),
                 };
 
                 fileConverterItem.DropDownItems.Add(subItem);

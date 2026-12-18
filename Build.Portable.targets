@@ -1,0 +1,118 @@
+<!--
+    Lets the MSBuild of a portable .NET SDK build File Converter's .NET Framework projects, without Visual Studio.
+    Build.ps1 passes this file as CustomAfterMicrosoftCommonTargets; Visual Studio builds do not use it.
+
+    The projects are classic (non SDK-style) WPF projects. Visual Studio's MSBuild brings three things the .NET SDK's
+    MSBuild leaves out for such projects; this file takes them from the .NET SDK itself:
+      1. turning restored NuGet packages into references (Visual Studio: Microsoft.NuGet.targets),
+      2. compiling XAML (Visual Studio: Microsoft.WinFX.targets of the .NET Framework),
+      3. building satellite (translation) assemblies (Visual Studio: al.exe of the .NET Framework SDK).
+-->
+<Project>
+  <PropertyGroup>
+    <_PortableSdks>$(MSBuildBinPath)\Sdks\</_PortableSdks>
+  </PropertyGroup>
+
+  <!-- 1. NuGet package references. -->
+  <PropertyGroup>
+    <_DotNetAppHostExecutableNameWithoutExtension>apphost</_DotNetAppHostExecutableNameWithoutExtension>
+    <!-- Let ResolveAssemblyReference look into the packages' dependencies, as with Visual Studio. Without it, the
+         dependency of netstandard2.0 libraries on netstandard.dll goes unnoticed and its facade is not referenced. -->
+    <MarkPackageReferencesAsExternallyResolved>false</MarkPackageReferencesAsExternallyResolved>
+  </PropertyGroup>
+
+  <Import Project="$(_PortableSdks)Microsoft.NET.Sdk\targets\Microsoft.NET.Sdk.Common.targets" />
+  <Import Project="$(_PortableSdks)Microsoft.NET.Sdk\targets\Microsoft.PackageDependencyResolution.targets" />
+
+  <!-- Steps of SDK-style projects that the package resolution depends on; none applies to a .NET Framework project. -->
+  <Target Name="ProcessFrameworkReferences" />
+  <Target Name="ResolveRuntimePackAssets" />
+  <Target Name="_DefaultMicrosoftNETPlatformLibrary" />
+  <Target Name="_HandlePackageFileConflicts" />
+  <Target Name="_ComputePackageReferencePublish" />
+
+  <!-- ResolvePackageAssets needs the target framework's short name, which classic projects do not set. It is set for
+       that step only: elsewhere, a TargetFramework on a classic project is taken for an outdated SDK. -->
+  <Target Name="_PortableSetTargetFramework" BeforeTargets="ResolvePackageAssets">
+    <PropertyGroup>
+      <_PortableTargetFrameworkWasEmpty Condition="'$(TargetFramework)' == ''">true</_PortableTargetFrameworkWasEmpty>
+      <TargetFramework Condition="'$(TargetFramework)' == ''">net48</TargetFramework>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="_PortableResetTargetFramework" AfterTargets="ResolvePackageAssets" Condition="'$(_PortableTargetFrameworkWasEmpty)' == 'true'">
+    <PropertyGroup>
+      <TargetFramework></TargetFramework>
+    </PropertyGroup>
+  </Target>
+
+  <!-- 2. XAML. -->
+  <Import Project="$(_PortableSdks)Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets" />
+
+  <!-- 3. Satellite assemblies, compiled with csc like the .NET SDK does (CoreGenerateSatelliteAssemblies in
+       Microsoft.NET.Sdk.targets). al.exe also copied the main assembly's version into them: that is done here too. -->
+  <PropertyGroup>
+    <GenerateSatelliteAssembliesForCore>true</GenerateSatelliteAssembliesForCore>
+    <CreateSatelliteAssembliesDependsOn>$(CreateSatelliteAssembliesDependsOn);CoreGenerateSatelliteAssemblies</CreateSatelliteAssembliesDependsOn>
+  </PropertyGroup>
+
+  <Target Name="_PortableGetMainAssemblyVersion">
+    <GetAssemblyIdentity AssemblyFiles="@(IntermediateAssembly)">
+      <Output TaskParameter="Assemblies" ItemName="_PortableMainAssembly" />
+    </GetAssemblyIdentity>
+  </Target>
+
+  <Target Name="CoreGenerateSatelliteAssemblies"
+          DependsOnTargets="ResolveAssemblyReferences;_PortableGetMainAssemblyVersion"
+          Inputs="$(MSBuildAllProjects);@(_SatelliteAssemblyResourceInputs);$(IntermediateOutputPath)$(TargetName)$(TargetExt)"
+          Outputs="$(IntermediateOutputPath)%(Culture)\$(TargetName).resources.dll"
+          Condition="'@(_SatelliteAssemblyResourceInputs)' != ''">
+
+    <MakeDir Directories="@(_SatelliteAssemblyResourceInputs->'$(IntermediateOutputPath)%(Culture)')" />
+
+    <PropertyGroup>
+      <_AssemblyInfoFile>$(IntermediateOutputPath)%(_SatelliteAssemblyResourceInputs.Culture)\$(TargetName).resources.cs</_AssemblyInfoFile>
+      <_OutputAssembly>$(IntermediateOutputPath)%(_SatelliteAssemblyResourceInputs.Culture)\$(TargetName).resources.dll</_OutputAssembly>
+    </PropertyGroup>
+
+    <!-- The target runs once per culture: start each culture from an empty list. -->
+    <ItemGroup>
+      <_PortableSatelliteAttribute Remove="@(_PortableSatelliteAttribute)" />
+      <_PortableSatelliteAttribute Include="System.Reflection.AssemblyCultureAttribute">
+        <_Parameter1>%(_SatelliteAssemblyResourceInputs.Culture)</_Parameter1>
+      </_PortableSatelliteAttribute>
+      <_PortableSatelliteAttribute Include="System.Reflection.AssemblyVersionAttribute">
+        <_Parameter1>@(_PortableMainAssembly->'%(Version)')</_Parameter1>
+      </_PortableSatelliteAttribute>
+    </ItemGroup>
+
+    <WriteCodeFragment AssemblyAttributes="@(_PortableSatelliteAttribute)" Language="C#" OutputFile="$(_AssemblyInfoFile)">
+      <Output TaskParameter="OutputFile" ItemName="FileWrites" />
+    </WriteCodeFragment>
+
+    <ItemGroup>
+      <_SatelliteAssemblyReferences Remove="@(_SatelliteAssemblyReferences)" />
+      <_SatelliteAssemblyReferences Include="@(ReferencePath)" Condition="'%(Filename)' == 'mscorlib' or '%(Filename)' == 'netstandard' or '%(Filename)' == 'System.Runtime'" />
+    </ItemGroup>
+
+    <Csc Resources="@(_SatelliteAssemblyResourceInputs)"
+         Sources="$(_AssemblyInfoFile)"
+         OutputAssembly="$(_OutputAssembly)"
+         References="@(_SatelliteAssemblyReferences)"
+         KeyContainer="$(KeyContainerName)"
+         KeyFile="$(KeyOriginatorFile)"
+         NoConfig="true"
+         NoLogo="$(NoLogo)"
+         NoStandardLib="$(NoCompilerStandardLib)"
+         Optimize="$(Optimize)"
+         DelaySign="$(DelaySign)"
+         Deterministic="$(Deterministic)"
+         WarningLevel="$(WarningLevel)"
+         TargetType="Library"
+         ToolExe="$(CscToolExe)"
+         ToolPath="$(CscToolPath)"
+         UseSharedCompilation="false">
+      <Output TaskParameter="OutputAssembly" ItemName="FileWrites" />
+    </Csc>
+  </Target>
+</Project>
