@@ -22,12 +22,11 @@ A clear and concise description of what you expected to happen.
 
 **Screenshots and Logs**
 If applicable, add the following informations to help explain your problem.
-- Registry.xml
 - Settings.user.xml
 - The Diagnostics folder of the session that encountered the issue.
 - A screenshot (if possible)
 
-You will find the xml files and diagnostics folder in `%localappdata%\FileConverter`.
+You will find the xml files and diagnostics folder in `%localappdata%\FileConverter.AnyFormat`.
 
 **Desktop (please complete the following information):**
  - OS: [e.g. Windows 11 64bits]

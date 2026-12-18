@@ -1,5 +1,26 @@
 # Change Log
 
+## Version 3.0 - Any Format
+
+This version is an extended edition by lucaciuc, based on File Converter 2.2 by Adrien Allard.
+
+- New: Convert any file to any format. The application chains the bundled programs to go from a format to another.
+- New: 19 bundled programs, including LibreOffice, Pandoc, calibre, Inkscape, Tesseract, Whisper, Assimp and 7-Zip.
+- New: Transcribe speech, read documents aloud, recognize the text of pictures and scans.
+- New: Draw and measure 3D models, convert pictures to 3D reliefs, convert text to tables and subtitles.
+- New: Use the raw data of the files that no program understands, as a last resort.
+- New: Use any extension for the output files.
+- New: Material Design interface, with a light and a dark theme.
+- New: Search the output formats and see the steps of the conversions in the settings.
+- New: Command line options --output-format and --show-route.
+- New: Setup program that replaces the MSI. It can be installed next to the original application.
+- Fixes: Settings saved after reopening the settings window in the same session were lost.
+- Fixes: Conversion of animated gif to mp4 with CUDA acceleration.
+- Fixes: PowerPoint export to pdf.
+- Fixes: Avif was missing from the output formats in the settings.
+- Tech: Build without Visual Studio, with a script and a .NET SDK folder.
+- Tech: Remove the automatic check for updates, which only knows the original application.
+
 ## Version 2.2
 
 - New: AMD AMF hardware acceleration option for MP4/MKV H.264 conversions (thanks to bharatvansh).

@@ -1,39 +1,66 @@
-# File Converter
+<p align="center"><img src="Resources/Icons/ApplicationIcon.svg" width="96" alt=""></p>
 
-## Description
+<h1 align="center">File Converter – Any Format</h1>
 
-**File Converter** is a very simple tool which allows you to convert and compress one or several file(s) using the context menu of windows explorer.
+<p align="center"><b>Right-click any file in Windows Explorer and convert it to any format.</b><br>
+An extended edition of <a href="https://github.com/Tichau/FileConverter">File Converter</a>, by <a href="https://github.com/lucaciuc">lucaciuc</a>.</p>
 
-![File Converter Usage](Resources/FileConverterUsage.gif)
+![The presets, in the light theme](Resources/Screenshots/presets-light.png)
 
-You can download it here: [file-converter.io](https://file-converter.io/?from=readme.md).
+[File Converter](https://github.com/Tichau/FileConverter) by Adrien Allard converts files from the Explorer menu, within categories: audio to audio, pictures to pictures. This edition removes that limit. An mp3 can become a Word document, a PDF can become an audiobook, a photo can become a 3D relief, and any file can become a `.dat`.
 
-You can find more information about what's in File converter and how to use it on the [wiki](https://github.com/Tichau/FileConverter/wiki).
+## What I added
 
-## Donate
+| | Original 2.2 | Any Format 3.0 |
+|---|---|---|
+| Input formats | 62 | 552, and any unknown file |
+| Output formats | 17 | 254, and any extension you type |
+| Possible conversions | 453 | 139,972 |
+| Conversion programs | FFmpeg, ImageMagick, Ghostscript, Microsoft Office | 19 bundled tools, Microsoft Office is optional |
+| Interface | Classic Windows | Material Design, light and dark |
 
-File Converter is a personal open source project started in 2014. I have put hundreds of hours adding, refining and tuning File Converter with the goal of making the conversion and compression of files an easy task for everyone.
+* **A conversion engine that finds its own way.** [Recipes](Application/FileConverter/ConversionEngine/Recipes.xml) describe what each program can do, and a shortest path search chains them: `mp3 → txt (Whisper) → docx (LibreOffice)`. Adding a conversion takes a few lines of XML.
+* **Conversions across categories.** Speech is transcribed, documents are read aloud, scans go through text recognition, 3D models are drawn and measured, pictures become 3D reliefs, text becomes tables and subtitles.
+* **It looks further when a file has no text.** A scanned PDF is recognized, and a photo converted to Word is put in the document.
+* **A last resort for everything else.** When no program understands a file, its raw data becomes sound, pixels or text. The result is a valid file without much meaning, and the menu says so: "(raw data)".
+* **A new interface.** Every window was redesigned with Material Design. The settings have a search over all the formats and show the steps of each conversion.
+* **19 bundled tools**, downloaded from a [manifest](Middleware/Tools.xml) and checked against their SHA-256.
+* **A build without Visual Studio.** One script and an extracted .NET SDK are enough.
+* **A new setup program** that starts at once, updates without restarting Windows, and can install without administrator rights.
+* **Fixes in the original code**: settings lost after reopening their window, GIF to MP4 with Nvidia acceleration, and more in the [change log](CHANGELOG.md).
 
-You can help me by [contributing to the project](https://github.com/Tichau/FileConverter/wiki#contribute), by [making a donation](https://www.paypal.com/donate/?cmd=_donations&business=3BDWQTYTTA3D8&item_name=File+Converter+Donations&currency_code=EUR&Z3JncnB0=) or just by [saying thanks](https://saythanks.io/to/Tichau) :).
+## Screenshots
 
-## Troubleshooting
+| Conversions | Settings |
+|---|---|
+| ![Conversions in progress](Resources/Screenshots/queue-dark.png) | ![Settings of a preset, in the dark theme](Resources/Screenshots/preset-dark.png) |
 
-If you encounter any problem with File Converter, you can:
+## Use it
 
-* See the already known problems in the [troubleshooting section of the documentation](https://github.com/Tichau/FileConverter/wiki/Troubleshooting).
-* Or report an issue on the [bug tracker](https://github.com/Tichau/FileConverter/issues).
+1. Select one or several files in Explorer and right-click them. On Windows 11, choose **Show more options**.
+2. Open **File Converter (any format)** and pick a format.
+3. The converted file appears next to the original one.
 
-## Setup development environment
+To add a format to the menu, open **Configure presets...**, add a preset and search for the format.
 
-### Requirements
+It also works from the command line:
 
-For File Converter and its explorer extension:
+```
+FileConverter.exe --output-format docx "C:\path\to\song.mp3"
+FileConverter.exe --show-route mp3 docx
+```
 
-* Visual Studio 2022
+### Good to know
 
-For the installer:
+* It runs on 64-bit Windows (made and tested on Windows 11), with .NET Framework 4.8 and the [Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe). It takes about 3.8 GB once installed.
+* Everything runs on your computer: no file is uploaded.
+* It can be installed next to the original File Converter, with its own settings and its own menu.
+* A conversion that changes the nature of a file loses something. Speech recognition makes mistakes, and a picture of a sound is only a picture.
+* The voice that reads text aloud only speaks English.
 
-* [Inno Setup 6](https://jrsoftware.org/isinfo.php) (downloaded by `Build.ps1`)
+## Build it yourself
+
+You need either Visual Studio 2022 or any .NET SDK folder. `Build.ps1` downloads the rest, [Inno Setup 6](https://jrsoftware.org/isinfo.php) included.
 
 ### Third-party programs
 
@@ -74,11 +101,20 @@ Add `-Configuration Release` for a release build and `-Installer` to also build 
 
 The setup program is a product of its own, "File Converter (any format)": it can be installed next to the original File Converter, and replaces the former MSI. It is made of two files that must stay together: `FileConverter-AnyFormat-setup.exe`, and a `.bin` file with the content. Windows checks the whole setup program before it asks for administrator rights, so a small one starts faster. It requires the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe), and is not signed. `/CURRENTUSER` installs without administrator rights, for the current user only. There is no automatic update: the update service only knows the releases of the original.
 
-## Thanks
+## Credits and license
 
-Thanks to all the contributors of File Converter project.
+**This edition** is developed by [lucaciuc](https://github.com/lucaciuc).
 
-### Localization
+**The original [File Converter](https://github.com/Tichau/FileConverter)** was created in 2014 by [Adrien Allard (Tichau)](https://github.com/Tichau), with many contributors. Its history is kept in this repository. If the application is useful to you, please consider [a donation to its author](https://www.paypal.com/donate/?cmd=_donations&business=3BDWQTYTTA3D8&item_name=File+Converter+Donations&currency_code=EUR). Please report the issues of this edition [here](https://github.com/lucaciuc/FileConverter-AnyFormat/issues), not to him.
+
+**Conversion tools**: 7-Zip, Assimp, calibre, Dasel, DjVuLibre, FFmpeg, Ghostscript, Inkscape, LibreOffice, libjxl, Miller, Pandoc, Poppler, Potrace, resvg, Tesseract OCR, Typst, VTracer and the Whisper model. [Tools.xml](Middleware/Tools.xml) has their versions, websites and licenses.
+
+**Libraries**: [Material Design In XAML](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit) (interface), [Magick.NET](https://github.com/dlemstra/Magick.NET) and ImageMagick (pictures), [SharpShell](https://github.com/dwmkerr/sharpshell) (Explorer menu), [NetOffice](https://github.com/NetOfficeFw/NetOffice) (Microsoft Office), [Markdown.XAML](https://github.com/theunrepentantgeek/Markdown.XAML) (change log), [Ripper and yeti.mmedia](https://www.codeproject.com/Articles/5458/C-Sharp-Ripper) (audio CDs).
+
+**[ConvertX](https://github.com/C4illin/ConvertX)**: its format lists and command lines are the base of `Recipes.xml`.
+
+<details>
+<summary>Localization of the original application</summary>
 
 * Thanks to **Khidreal** and **hugok79** for the Portuguese localization.
 * Thanks to **Marhc** for the Brazilian localization.
@@ -105,35 +141,6 @@ Thanks to all the contributors of File Converter project.
 * Thanks to **Maerek** and **MrPrince419** for the Polish localization.
 * Thanks to **rkalitta** for the Swedish localization.
 
-## Middlewares
+</details>
 
-File converter uses the following middlewares. The bundled programs, with their versions and licenses, are listed in `Middleware/Tools.xml`.
-
-**ffmpeg** (v8.0.1, gyan.dev full build) as file conversion software.
-Thanks to ffmpeg devs for this awesome open source file conversion tool. [Web site link](https://ffmpeg.org)
-
-**ImageMagick** (v14.10) as image edition and conversion software.
-Thanks to image magick devs for this awesome open source image edition software suite.  [Web site link](http://imagemagick.net)
-And thanks to dlemstra for the C# wrapper of this software. [Github link](https://github.com/ImageMagick/ImageMagick)
-
-**Ghostscript** (10.08.0) as pdf edition software.
-Thanks to ghostscript devs. [Download link](https://www.ghostscript.com/download/gsdnld.html)
-
-**[ConvertX](https://github.com/C4illin/ConvertX)**, whose format lists and command lines are the base of `Recipes.xml`. That file is licensed under the AGPL version 3.
-
-**SharpShell** to easily create windows context menu extensions.
-Thanks to Dave Kerr for his work on SharpShell. [GitHub link](https://github.com/dwmkerr/sharpshell)
-
-**Ripper** and **yeti.mmedia** for CD Audio extraction.
-Thanks to Idael Cardoso for his work on CD Audio ripper. [Code project link](https://www.codeproject.com/Articles/5458/C-Sharp-Ripper)
-
-**Markdown.XAML** for markdown rendering in the wpf application.
-Thanks to Bevan Arps for his work on Markdown.XAML. [GitHub link](https://github.com/theunrepentantgeek/Markdown.XAML)
-
-**WpfAnimatedGif** for animated gif rendering in the wpf application.
-Thanks to Thomas Levesque for his work on WpfAnimatedGif. [GitHub link](https://github.com/XamlAnimatedGif/WpfAnimatedGif)
-
-## License
-
-File Converter is licensed under the GPL version 3 License.
-For more information check the LICENSE.md file in your installation folder or the [gnu website](https://www.gnu.org/licenses/gpl.html).
+**License**: the application is under the [GNU General Public License version 3](LICENSE.md), like the original. `Recipes.xml` is under the [GNU Affero General Public License version 3](Application/FileConverter/ConversionEngine/Recipes.LICENSE.txt), like ConvertX. Each bundled tool keeps its own license.
