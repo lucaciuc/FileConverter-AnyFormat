@@ -17,7 +17,7 @@
     Debug or Release.
 
 .PARAMETER Installer
-    Also build the MSI installer (Installer\bin\x64\<Configuration>\FileConverter-setup.msi).
+    Also build the MSI installer (Installer\bin\x64\<Configuration>\FileConverter-AnyFormat-setup.msi).
 
 .EXAMPLE
     .\Build.ps1 -DotnetPath C:\Tools\dotnet\dotnet.exe
@@ -136,5 +136,5 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host ''
 Write-Host "Application: $(Join-Path $repository "Application\FileConverter\bin\x64\$Configuration\FileConverter.exe")"
 if ($Installer) {
-    Write-Host "Installer:   $(Join-Path $repository "Installer\bin\x64\$Configuration\FileConverter-setup.msi")"
+    Write-Host "Installer:   $(Join-Path $repository "Installer\bin\x64\$Configuration\FileConverter-AnyFormat-setup.msi")"
 }

@@ -72,6 +72,8 @@ powershell -ExecutionPolicy Bypass -File Build.ps1 -DotnetPath C:\path\to\dotnet
 
 Add `-Configuration Release` for a release build and `-Installer` to also build the MSI. The script downloads the .NET Framework 4.8 reference assemblies from nuget.org and keeps NuGet packages and SDK caches in `%TEMP%\fc-tools\build-env`. `Build.Portable.targets` supplies what Visual Studio's MSBuild adds for these projects (NuGet references, XAML compilation, satellite assemblies); Visual Studio builds do not use it.
 
+The MSI (about 1.3 GB, 3.8 GB once installed) is a product of its own, "File Converter (any format)": it can be installed next to the original File Converter. It requires the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe), and is only signed when `Installer\Installer.sign` exists. Run `Register-ExplorerMenu.ps1 -Remove` before installing it on a computer where that script added the menu. There is no automatic update: the update service only knows the releases of the original.
+
 ## Thanks
 
 Thanks to all the contributors of File Converter project.

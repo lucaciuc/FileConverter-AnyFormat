@@ -19,6 +19,8 @@ namespace FileConverterExtension
     /// File converter context menu extension class.
     /// </summary>
     [ComVisible(true), Guid("FFB4211D-8736-49EF-8EA3-4333FA9FCA02")]
+    [ProgId("FileConverter.AnyFormat.ContextMenu")]
+    [RegistrationName("FileConverter.AnyFormat")]
     [COMServerAssociation(AssociationType.AllFiles)]
     public class FileConverterExtension : SharpContextMenu
     {

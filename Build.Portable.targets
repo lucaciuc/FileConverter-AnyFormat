@@ -21,8 +21,8 @@
     <MarkPackageReferencesAsExternallyResolved>false</MarkPackageReferencesAsExternallyResolved>
   </PropertyGroup>
 
-  <Import Project="$(_PortableSdks)Microsoft.NET.Sdk\targets\Microsoft.NET.Sdk.Common.targets" />
-  <Import Project="$(_PortableSdks)Microsoft.NET.Sdk\targets\Microsoft.PackageDependencyResolution.targets" />
+  <Import Project="$(_PortableSdks)Microsoft.NET.Sdk\targets\Microsoft.NET.Sdk.Common.targets" Condition="'$(MSBuildProjectExtension)' == '.csproj'" />
+  <Import Project="$(_PortableSdks)Microsoft.NET.Sdk\targets\Microsoft.PackageDependencyResolution.targets" Condition="'$(MSBuildProjectExtension)' == '.csproj'" />
 
   <!-- Steps of SDK-style projects that the package resolution depends on; none applies to a .NET Framework project. -->
   <Target Name="ProcessFrameworkReferences" />
@@ -47,7 +47,7 @@
   </Target>
 
   <!-- 2. XAML. -->
-  <Import Project="$(_PortableSdks)Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets" />
+  <Import Project="$(_PortableSdks)Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets" Condition="'$(MSBuildProjectExtension)' == '.csproj'" />
 
   <!-- 3. Satellite assemblies, compiled with csc like the .NET SDK does (CoreGenerateSatelliteAssemblies in
        Microsoft.NET.Sdk.targets). al.exe also copied the main assembly's version into them: that is done here too. -->

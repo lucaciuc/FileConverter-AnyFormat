@@ -422,13 +422,7 @@ namespace FileConverter
 
             Debug.Assert(Debug.FirstErrorCode == 0, "An error happened during the initialization.");
 
-            // Check for upgrade.
-            if (settingsService.Settings.CheckUpgradeAtStartup)
-            {
-                IUpgradeService upgradeService = Ioc.Default.GetRequiredService<IUpgradeService>();
-                upgradeService.NewVersionAvailable += this.UpgradeService_NewVersionAvailable;
-                upgradeService.CheckForUpgrade();
-            }
+            // Don't check for upgrade: the upgrade service only knows the releases of the original File Converter.
 
             ConversionPreset conversionPreset = null;
             if (!string.IsNullOrEmpty(conversionPresetName))
@@ -470,14 +464,6 @@ namespace FileConverter
 
                 this.needToRunConversionThread = true;
             }
-        }
-
-        private void UpgradeService_NewVersionAvailable(object sender, UpgradeVersionDescription e)
-        {
-            Ioc.Default.GetRequiredService<INavigationService>().Show(Pages.Upgrade);
-
-            IUpgradeService upgradeService = Ioc.Default.GetRequiredService<IUpgradeService>();
-            upgradeService.NewVersionAvailable -= this.UpgradeService_NewVersionAvailable;
         }
 
         private void ConversionService_ConversionJobsTerminated(object sender, ConversionJobsTerminatedEventArgs e)

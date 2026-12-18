@@ -1,9 +1,10 @@
 ﻿<!-- Upgrade documentation: http://wixtoolset.org/documentation/manual/v3/howtos/updates/major_upgrade.html -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-    <Package Name="File Converter" Language="1033" Version="2.2.0" Manufacturer="Adrien Allard" UpgradeCode="e3ca717b-a897-418a-bbef-5c7e35c76e4b" InstallerVersion="500">
+    <!-- A separate product, which can be installed next to the original File Converter: hence the name and the upgrade code. -->
+    <Package Name="File Converter (any format)" Language="1033" Version="2.2.0" Manufacturer="Based on File Converter by Adrien Allard" UpgradeCode="00851412-624d-4a5f-9967-3a69453cd30f" InstallerVersion="500">
         <Icon Id="icon.ico" SourceFile="..\Resources\Icons\ApplicationIcon.ico" />
         <Property Id="ARPPRODUCTICON" Value="icon.ico" />
-        <SetProperty Id="ARPINSTALLLOCATION" Value="[ApplicationFolder]" After="CostFinalize" />
+        <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" />
       
         <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A later version of [ProductName] is already installed. Setup will now exit." />
         
@@ -30,6 +31,12 @@
         <PropertyRef Id="WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED" />
         <Launch Condition="Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED" Message="This application requires .NET Framework 4.8. Please install the .NET Framework then run this installer again." />
 
+        <!-- Ghostscript, LibreOffice, Poppler and Assimp need it. -->
+        <Property Id="VCRUNTIME_X64">
+            <RegistrySearch Id="VcRuntimeX64" Root="HKLM" Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" Name="Installed" Type="raw" Bitness="always64" />
+        </Property>
+        <Launch Condition="Installed OR VCRUNTIME_X64" Message="This application requires the Microsoft Visual C++ Redistributable (x64). Please install it from https://aka.ms/vs/17/release/vc_redist.x64.exe then run this installer again." />
+
         <InstallExecuteSequence>
             <Custom Action="UninstallShell" Before="RemoveRegistryValues" Condition="(NOT UPGRADINGPRODUCTCODE) AND (REMOVE~=&quot;ALL&quot;)" />
             <Custom Action="InstallShell" After="WriteRegistryValues" Condition="NOT Installed" />
@@ -55,121 +62,141 @@
             <Directory Id="INSTALLFOLDER" Name="!(bind.Property.ProductName)" />
         </StandardDirectory>
         <StandardDirectory Id="ProgramMenuFolder">
-            <Directory Id="ApplicationStartMenuShortcut" Name="File Converter" />
+            <Directory Id="ApplicationStartMenuShortcut" Name="File Converter (any format)" />
         </StandardDirectory>
     </Fragment>
 
     <Fragment>
         <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
             <!-- Application -->
-            <Component Guid="{EFA8CCE9-E501-4C80-AE33-710D11CC2525}">
+            <Component>
                 <File Id="FileConverter.exe" Source="$(var.FileConverter.TargetPath)" KeyPath="yes" Checksum="yes">
-                    <Shortcut Id="ApplicationStartMenuShortcut" Directory="ApplicationStartMenuShortcut" Advertise="yes" WorkingDirectory="INSTALLFOLDER" Name="File Converter" Description="Convert and compress everything in 2 clicks!" Icon="Icon.exe">
+                    <Shortcut Id="ApplicationStartMenuShortcut" Directory="ApplicationStartMenuShortcut" Advertise="yes" WorkingDirectory="INSTALLFOLDER" Name="File Converter (any format)" Description="Convert and compress everything in 2 clicks!" Icon="Icon.exe">
                         <Icon Id="Icon.exe" SourceFile="$(var.FileConverter.TargetPath)" />
                     </Shortcut>
-                    <Shortcut Id="ApplicationSettingsStartMenuShortcut" Directory="ApplicationStartMenuShortcut" Advertise="yes" WorkingDirectory="INSTALLFOLDER" Name="File Converter Settings" Description="Configure the conversion and compression presets" Arguments="--settings" Icon="SettingsIcon.exe">
+                    <Shortcut Id="ApplicationSettingsStartMenuShortcut" Directory="ApplicationStartMenuShortcut" Advertise="yes" WorkingDirectory="INSTALLFOLDER" Name="File Converter (any format) Settings" Description="Configure the conversion and compression presets" Arguments="--settings" Icon="SettingsIcon.exe">
                         <Icon Id="SettingsIcon.exe" SourceFile="$(var.FileConverter.TargetPath)" />
                     </Shortcut>
                 </File>
                 <RemoveFolder Id="RemoveStartMenuDir" Directory="ApplicationStartMenuShortcut" On="uninstall" />
             </Component>
-            <Component Guid="{3E003FD3-46CA-4F4F-811E-663332828229}">
+            <Component>
                 <File Id="FileConverter.exe.config" Source="$(var.FileConverter.TargetDir)FileConverter.exe.config" KeyPath="yes" Checksum="yes" />
             </Component>
             
             <!-- Extension -->
-            <Component Guid="{35B28709-C56C-4F18-9A41-4B238402EE48}">
+            <Component>
                 <File Id="FileConverterExtension.dll" Source="$(var.FileConverterExtension.TargetDir)FileConverterExtension.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{566A73FB-427D-43C4-9ABC-92F2528F6D0A}">
+            <Component>
                 <File Id="SharpShell.dll" Source="$(var.FileConverterExtension.TargetDir)SharpShell.dll" KeyPath="yes" Checksum="yes" />
             </Component>
             
             <!-- Third parties -->
-            <Component Guid="{bae11ca4-0842-46f0-b0e5-95ecc1c994fc}">
+            <Component>
                 <File Id="CommunityToolkit.Mvvm.dll" Source="$(var.FileConverter.TargetDir)CommunityToolkit.Mvvm.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{ae4d8912-9d99-4e70-8746-e0216539fbe3}">
+            <Component>
                 <File Id="Microsoft.Bcl.AsyncInterfaces.dll" Source="$(var.FileConverter.TargetDir)Microsoft.Bcl.AsyncInterfaces.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{7561fa78-554b-4d31-8e69-49ee5de33371}">
+            <Component>
                 <File Id="Microsoft.Extensions.DependencyInjection.Abstractions.dll" Source="$(var.FileConverter.TargetDir)Microsoft.Extensions.DependencyInjection.Abstractions.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{301c2287-ca21-4013-82b0-5895d89216ea}">
+            <Component>
                 <File Id="Microsoft.Extensions.DependencyInjection.dll" Source="$(var.FileConverter.TargetDir)Microsoft.Extensions.DependencyInjection.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{101923f7-d0f9-47f5-9c59-13ec5ca81b37}">
+            <Component>
                 <File Id="Microsoft.Xaml.Behaviors.dll" Source="$(var.FileConverter.TargetDir)Microsoft.Xaml.Behaviors.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{e5a7ebe5-30ba-4ee9-be63-f1b39101dff6}">
+            <Component>
                 <File Id="System.Buffers.dll" Source="$(var.FileConverter.TargetDir)System.Buffers.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{d9a8094d-b500-47e1-9947-8e40ce74b2c6}">
+            <Component>
                 <File Id="System.ComponentModel.Annotations.dll" Source="$(var.FileConverter.TargetDir)System.ComponentModel.Annotations.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{652a91b4-1e9e-477d-b5ad-657320d2541e}">
+            <Component>
                 <File Id="System.Memory.dll" Source="$(var.FileConverter.TargetDir)System.Memory.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{9cfa6823-cef6-4c5a-8f20-997ebf1527fb}">
+            <Component>
                 <File Id="System.Numerics.Vectors.dll" Source="$(var.FileConverter.TargetDir)System.Numerics.Vectors.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{6fc047b2-4b3c-416c-bed1-a721373df2d6}">
+            <Component>
                 <File Id="System.Runtime.CompilerServices.Unsafe.dll" Source="$(var.FileConverter.TargetDir)System.Runtime.CompilerServices.Unsafe.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{cc317711-c6d6-42a4-8bc2-48b0f6adf6ef}">
+            <Component>
                 <File Id="System.Threading.Tasks.Extensions.dll" Source="$(var.FileConverter.TargetDir)System.Threading.Tasks.Extensions.dll" KeyPath="yes" Checksum="yes" />
             </Component>
 
-            <Component Guid="{24efefd7-f7ef-4f4c-95d8-e6d136581a86}">
+            <Component>
               <File Id="Magick.Native.dll" Source="$(var.FileConverter.TargetDir)Magick.Native-Q16-x64.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{b3326fc3-a314-41fd-a199-ba8e07c80370}">
+            <Component>
               <File Id="Magick.NET.Core.dll" Source="$(var.FileConverter.TargetDir)Magick.NET.Core.dll" KeyPath="yes" Checksum="yes" />
             </Component>
-            <Component Guid="{3B94F60C-29BF-4E51-AF85-C10DF19B0B2E}">
+            <Component>
               <File Id="Magick.NET.dll" Source="$(var.FileConverter.TargetDir)Magick.NET-Q16-AnyCPU.dll" KeyPath="yes" Checksum="yes" />
             </Component>
           
-            <!-- ffmpeg, Ghostscript and the other bundled programs are in the Tools component group (see Installer.wixproj). -->
-            <Component Guid="{12B808AB-C4E3-4B0D-B34B-0124C75B2279}">
+            <Component>
+                <File Id="NetOffice.dll" Source="$(var.FileConverter.TargetDir)NetOffice.dll" KeyPath="yes" Checksum="yes" />
+            </Component>
+            <Component>
+                <File Id="OfficeApi.dll" Source="$(var.FileConverter.TargetDir)OfficeApi.dll" KeyPath="yes" Checksum="yes" />
+            </Component>
+            <Component>
+                <File Id="VBIDEApi.dll" Source="$(var.FileConverter.TargetDir)VBIDEApi.dll" KeyPath="yes" Checksum="yes" />
+            </Component>
+            <Component>
+                <File Id="WordApi.dll" Source="$(var.FileConverter.TargetDir)WordApi.dll" KeyPath="yes" Checksum="yes" />
+            </Component>
+            <Component>
+                <File Id="ExcelApi.dll" Source="$(var.FileConverter.TargetDir)ExcelApi.dll" KeyPath="yes" Checksum="yes" />
+            </Component>
+            <Component>
+                <File Id="PowerPointApi.dll" Source="$(var.FileConverter.TargetDir)PowerPointApi.dll" KeyPath="yes" Checksum="yes" />
+            </Component>
+
+            <Component>
                 <File Id="Markdown.Xaml.dll" KeyPath="yes" Source="$(var.FileConverter.TargetDir)Markdown.Xaml.dll" Checksum="yes" />
             </Component>
-            <Component Guid="{516EDFA8-26F3-49A5-A007-02D927874999}">
+            <Component>
                 <File Id="Ripper.dll" KeyPath="yes" Source="$(var.FileConverter.TargetDir)Ripper.dll" Checksum="yes" />
             </Component>
-            <Component Guid="{92FE38C7-EE75-4F85-BA97-C221E132853F}">
+            <Component>
                 <File Id="yeti.mmedia.dll" KeyPath="yes" Source="$(var.FileConverter.TargetDir)yeti.mmedia.dll" Checksum="yes" />
             </Component>
-            <Component Guid="{6268D6C0-42D8-4487-AC4B-33C9874C9E2F}">
+            <Component>
                 <File Id="WpfAnimatedGif.dll" KeyPath="yes" Source="$(var.FileConverter.TargetDir)WpfAnimatedGif.dll" Checksum="yes" />
             </Component>
             
             <!-- Configuration and documentation -->
-            <Component Guid="{AD58807A-2AE2-48BE-AB55-9BDE9BBE37F3}">
+            <Component>
                 <File Id="Settings.default.xml" Source="$(var.FileConverter.ProjectDir)\Settings.default.xml" KeyPath="yes" />
             </Component>
-            <Component Guid="{A683BA1E-F451-4891-8789-36ED20D059E4}">
+            <Component>
                 <File Id="Recipes.xml" Source="$(var.FileConverter.ProjectDir)\ConversionEngine\Recipes.xml" KeyPath="yes" />
             </Component>
-            <Component Guid="{8D14693B-A475-47AD-98BF-2172359F91CE}">
+            <Component>
                 <File Id="Recipes.LICENSE.txt" Source="$(var.FileConverter.ProjectDir)\ConversionEngine\Recipes.LICENSE.txt" KeyPath="yes" />
             </Component>
-            <Component Guid="{FF6ADF7B-20A1-4222-8949-DD39D315CBEC}">
+            <Component>
                 <File Id="README.md" Source="..\README.md" KeyPath="yes" />
             </Component>
-            <Component Guid="{FF0ACDA8-DCAB-44C9-8004-CBD58EF418F6}">
+            <Component>
                 <File Id="CHANGELOG.md" Source="..\CHANGELOG.md" KeyPath="yes" />
             </Component>
-            <Component Guid="{F082B788-F2C8-4D86-A43E-AB09CBE04D6A}">
+            <Component>
                 <File Id="LICENSE.md" Source="..\LICENSE.md" KeyPath="yes" />
             </Component>
+        </ComponentGroup>
 
-            <!-- Registry entries -->
-            <Component Id="RegistryEntries" Guid="{1862E9DC-1B37-4AFD-85BF-2E9CFFAFA9F8}">
-                <RegistryKey Root="HKCU" Key="Software\FileConverter" ForceDeleteOnUninstall="yes">
-                    <RegistryValue Name="Path" Type="string" Value="[INSTALLFOLDER]FileConverter.exe" />
-                </RegistryKey>
-            </Component>
+        <ComponentGroup Id="Languages" Directory="INSTALLFOLDER" Subdirectory="Languages">
+            <Files Include="$(var.FileConverter.TargetDir)Languages\**" />
+        </ComponentGroup>
+
+        <!-- Third-party programs fetched by Middleware\Fetch-Tools.ps1. -->
+        <ComponentGroup Id="Tools" Directory="INSTALLFOLDER" Subdirectory="Tools">
+            <Files Include="$(var.FileConverter.TargetDir)Tools\**" />
         </ComponentGroup>
     </Fragment>
 </Wix>

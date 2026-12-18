@@ -323,6 +323,7 @@
     <EmbeddedResource Include="Properties\Resources.zh-CN.resx" />
     <EmbeddedResource Include="Properties\Resources.el-GR.resx" />
     <EmbeddedResource Include="Properties\Resources.zh-TW.resx" />
+    <None Include="App.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -432,10 +433,11 @@ if %25errorlevel%25 geq 8 exit %25errorlevel%25
 copy /Y "$(ProjectDir)Settings.default.xml" "$(TargetDir)Settings.default.xml"
 copy /Y "$(ProjectDir)ConversionEngine\Recipes.xml" "$(TargetDir)Recipes.xml"
 copy /Y "$(ProjectDir)ConversionEngine\Recipes.LICENSE.txt" "$(TargetDir)Recipes.LICENSE.txt"
-robocopy $(TargetDir) $(TargetDir)\Languages "$(TargetName).resources.dll" /CREATE /S /XD Languages /IS /IT /NFL /NDL /NJH /NJS /NC /NS /NP
-if %25errorlevel%25 leq 1 exit 0 else exit %25errorlevel%25
-robocopy $(TargetDir) $(TargetDir)\Languages "$(TargetName).resources.dll" /MOVE /S /XD Languages /XL /IS /IT /NFL /NDL /NJH /NJS /NC /NS /NP
-if %25errorlevel%25 leq 1 exit 0 else exit %25errorlevel%25</PostBuildEvent>
+for /d %25%25d in ("$(TargetDir)*") do if exist "%25%25d\$(TargetName).resources.dll" (
+  robocopy "%25%25d" "$(TargetDir)Languages\%25%25~nxd" "$(TargetName).resources.dll" /MOVE /IS /IT /NFL /NDL /NJH /NJS /NC /NS /NP
+  if errorlevel 8 exit 1
+)
+exit 0</PostBuildEvent>
   </PropertyGroup>
   <Target Name="CheckBundledTools" BeforeTargets="PostBuildEvent">
     <Error Condition="!Exists('$(SolutionDir)Middleware\Tools\ffmpeg\bin\ffmpeg.exe')" Text="The bundled third-party programs are missing. Run Middleware\Fetch-Tools.ps1 once before building (see README.md)." />
