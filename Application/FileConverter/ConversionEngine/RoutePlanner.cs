@@ -35,8 +35,9 @@ namespace FileConverter.ConversionEngine
         /// <param name="inputExtension">The extension of the file to convert.</param>
         /// <param name="outputExtension">The extension of the converted file.</param>
         /// <param name="isText">Whether the file contains text: if its extension is unknown, its raw data is taken for text.</param>
+        /// <param name="textSource">Where the text must come from, when the more reliable sources found nothing.</param>
         /// <returns>The route, or null if the file already has the output format.</returns>
-        public ConversionRoute FindRoute(string inputExtension, string outputExtension, bool isText = false)
+        public ConversionRoute FindRoute(string inputExtension, string outputExtension, bool isText = false, TextSource textSource = TextSource.Any)
         {
             inputExtension = inputExtension.TrimStart('.').ToLowerInvariant();
             outputExtension = outputExtension.TrimStart('.').ToLowerInvariant();
@@ -87,6 +88,11 @@ namespace FileConverter.ConversionEngine
 
                 foreach (Recipe recipe in this.RecipeBook.Recipes)
                 {
+                    if (recipe.TextSource == TextSource.Recognition && textSource == TextSource.RawData)
+                    {
+                        continue;
+                    }
+
                     if (!recipe.TryGetInputFormatName(format, out string inputFormatName) || !this.RecipeBook.IsAvailable(recipe, format))
                     {
                         continue;
@@ -95,7 +101,9 @@ namespace FileConverter.ConversionEngine
                     int cost = costs[format] + (isText && recipe.Engine == RecipeEngine.RawText ? RoutePlanner.RawTextCost : recipe.Cost);
                     foreach (KeyValuePair<string, string> output in recipe.To)
                     {
-                        if (output.Key == format || (recipe.Final && output.Key != target) || (costs.TryGetValue(output.Key, out int knownCost) && knownCost <= cost))
+                        // A program that converts a document without text would only make an empty file.
+                        bool isTextSourceValid = textSource <= TextSource.Content || output.Key != "txt" || recipe.IsRaw || recipe.TextSource == TextSource.Recognition;
+                        if (!isTextSourceValid || output.Key == format || (recipe.Final && output.Key != target) || (costs.TryGetValue(output.Key, out int knownCost) && knownCost <= cost))
                         {
                             continue;
                         }

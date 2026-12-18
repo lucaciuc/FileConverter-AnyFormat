@@ -65,6 +65,18 @@ namespace FileConverter.ConversionEngine
             }
         }
 
+        /// <summary>
+        /// Put a picture in a web page, from which it can go in a document.
+        /// </summary>
+        /// <param name="inputFilePath">The png file.</param>
+        /// <param name="outputFilePath">The html file.</param>
+        public static void ConvertPictureToPage(string inputFilePath, string outputFilePath)
+        {
+            string title = System.Net.WebUtility.HtmlEncode(Path.GetFileNameWithoutExtension(inputFilePath));
+            string picture = Convert.ToBase64String(File.ReadAllBytes(inputFilePath));
+            File.WriteAllText(outputFilePath, $"<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><title>{title}</title></head>\n<body><p><img src=\"data:image/png;base64,{picture}\" alt=\"{title}\" style=\"max-width:100%\"></p></body>\n</html>\n");
+        }
+
         private static string FormatTime(TimeSpan time) => $"{(int)time.TotalHours:00}:{time:mm\\:ss\\,fff}";
 
         private static string QuoteIfNecessary(string value)

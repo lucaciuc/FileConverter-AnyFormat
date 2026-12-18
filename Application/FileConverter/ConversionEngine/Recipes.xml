@@ -16,6 +16,9 @@
                      Final: the result can't usefully be converted further (a pdf that only contains a picture has no text).
                      CopyInput: the program works on a copy of the input with a simple name ({inputname}), in its working folder.
                      Category: where the settings window shows the formats that are not in the first categories of the list already.
+                     TextSource: the recipe looks for text that the file may not contain, in its Content (a pdf) or with Recognition
+                             (of a picture or a sound). When there is none, the conversion takes a route that uses the next
+                             source: Content, Recognition, then the raw data.
                      UnicodePaths: the program accepts any character in the paths, so the input keeps its name.
                      Merge: run the recipe once for all the files of the previous step, which are copied in {work}\content.
                      Engine: Command (default), Dedicated (File Converter's own jobs), ImageMagick, Assimp, Copy, or one of the
@@ -125,7 +128,7 @@
     </Recipe>
 
     <!-- From sound to text, pictures and videos, and back. -->
-    <Recipe Name="Whisper" Cost="20">
+    <Recipe Name="Whisper" Cost="20" TextSource="Recognition">
         <From>
             aac ac3 aiff amr ape au caf dts eac3 flac m4a m4b m4r mka mp2 mp3 oga ogg opus ra spx tta voc w64 wav wma wv
             3g2 3gp 3gpp asf avi dv f4v flv m2t m2ts m4v mkv mov mp4 mpg mxf ogv rm rmvb ts vob webm wmv wtv
@@ -161,10 +164,16 @@
         <To>wav</To>
         <Command Program="ffmpeg\bin\ffmpeg.exe">-hide_banner -y -f lavfi -i "flite=textfile='{inputname}':voice=slt" "{output}"</Command>
     </Recipe>
-    <Recipe Name="Tesseract OCR" Cost="20">
+    <Recipe Name="Tesseract OCR" Cost="20" TextSource="Recognition">
         <From>bmp jpg png tiff webp</From>
         <To>txt</To>
         <Command Program="tesseract\tesseract.exe">"{input}" "{work}\{name}"</Command>
+    </Recipe>
+
+    <!-- For the pictures without text. -->
+    <Recipe Name="Picture page" Engine="PicturePage" Cost="28">
+        <From>png</From>
+        <To>html</To>
     </Recipe>
 
     <!-- Pictures. -->
@@ -309,7 +318,7 @@
         <To>azw3 epub fb2 htmlz lit lrf mobi pdb pdf pmlz rb snb tcr txt txtz</To>
         <Command Program="calibre\ebook-convert.exe" Environment="CALIBRE_CONFIG_DIRECTORY={work}\config">"{input}" "{output}"</Command>
     </Recipe>
-    <Recipe Name="Poppler" Cost="2">
+    <Recipe Name="Poppler" Cost="2" TextSource="Content">
         <From>pdf</From>
         <To>txt</To>
         <Command Program="poppler\Library\bin\pdftotext.exe">-layout -enc UTF-8 "{input}" "{output}"</Command>

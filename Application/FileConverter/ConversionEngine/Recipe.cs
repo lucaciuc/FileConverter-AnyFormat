@@ -59,6 +59,11 @@ namespace FileConverter.ConversionEngine
         Relief,
 
         /// <summary>
+        /// Put a picture in a web page (see <see cref="TextFormats"/>).
+        /// </summary>
+        PicturePage,
+
+        /// <summary>
         /// Take the bytes of the file for samples (see <see cref="RawData"/>).
         /// </summary>
         RawSound,
@@ -72,6 +77,32 @@ namespace FileConverter.ConversionEngine
         /// Write the value of the bytes of the file, unless they are text (see <see cref="RawData"/>).
         /// </summary>
         RawText,
+    }
+
+    /// <summary>
+    /// Where the text of a file comes from, from the most to the least reliable.
+    /// </summary>
+    public enum TextSource
+    {
+        /// <summary>
+        /// The recipe does not look for text, or always finds some.
+        /// </summary>
+        Any,
+
+        /// <summary>
+        /// The text that the file contains.
+        /// </summary>
+        Content,
+
+        /// <summary>
+        /// The text recognized in a picture or in a sound.
+        /// </summary>
+        Recognition,
+
+        /// <summary>
+        /// The raw data of the file.
+        /// </summary>
+        RawData,
     }
 
     /// <summary>
@@ -146,6 +177,17 @@ namespace FileConverter.ConversionEngine
         /// </summary>
         [XmlAttribute]
         public bool Merge
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// Gets or sets where the recipe finds text that the file may not contain. If there is none, the conversion takes another
+        /// route that uses the next source.
+        /// </summary>
+        [XmlAttribute]
+        public TextSource TextSource
         {
             get;
             set;

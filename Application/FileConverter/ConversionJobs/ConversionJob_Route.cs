@@ -16,7 +16,7 @@ namespace FileConverter.ConversionJobs
     /// </summary>
     public class ConversionJob_Route : ConversionJob
     {
-        private readonly ConversionRoute route;
+        private ConversionRoute route;
 
         private ConversionJob currentStepJob;
         private int currentStepIndex;
@@ -36,6 +36,30 @@ namespace FileConverter.ConversionJobs
         protected override bool IsInputExtensionSupported(string extension) => this.route != null;
 
         protected override void Convert()
+        {
+            while (true)
+            {
+                try
+                {
+                    this.FollowRoute();
+                    return;
+                }
+                catch (NoTextException exception)
+                {
+                    Debug.Log($"{exception.Message} Look for another route.");
+                    string inputExtension = Path.GetExtension(this.InputFilePath).TrimStart('.');
+                    this.route = RoutePlanner.Instance.FindRoute(inputExtension, this.ConversionPreset.OutputExtension, textSource: exception.TextSource + 1);
+                }
+            }
+        }
+
+        private static bool IsBlank(FileInfo file)
+        {
+            // An empty page is a few spaces and line breaks.
+            return file.Length == 0 || (file.Length < 1024 && string.IsNullOrWhiteSpace(File.ReadAllText(file.FullName)));
+        }
+
+        private void FollowRoute()
         {
             Debug.Log($"Route: {this.route}");
 
@@ -127,6 +151,10 @@ namespace FileConverter.ConversionJobs
                     Model3D.ConvertPictureToRelief(inputFilePath, outputFilePath);
                     break;
 
+                case RecipeEngine.PicturePage:
+                    TextFormats.ConvertPictureToPage(inputFilePath, outputFilePath);
+                    break;
+
                 case RecipeEngine.RawSound:
                     RawData.ConvertToSound(inputFilePath, outputFilePath);
                     break;
@@ -187,9 +215,14 @@ namespace FileConverter.ConversionJobs
             // The dedicated jobs only know the main extension of a format (jpg, not jpeg).
             string extension = step.Recipe.Engine == RecipeEngine.Dedicated ? step.OutputFormatName : step.OutputExtension;
             List<string> files = new DirectoryInfo(workDirectory).GetFiles()
-                .Where(file => file.Length > 0 && string.Equals(file.Extension, "." + extension, StringComparison.OrdinalIgnoreCase))
+                .Where(file => (step.Recipe.TextSource != TextSource.Any ? !ConversionJob_Route.IsBlank(file) : file.Length > 0) && string.Equals(file.Extension, "." + extension, StringComparison.OrdinalIgnoreCase))
                 .Select(file => file.FullName)
                 .ToList();
+
+            if (files.Count == 0 && step.Recipe.TextSource != TextSource.Any)
+            {
+                throw new NoTextException(step.Recipe);
+            }
 
             if (files.Count == 0)
             {
@@ -238,6 +271,19 @@ namespace FileConverter.ConversionJobs
             if (eventArgs.PropertyName == nameof(this.Progress))
             {
                 this.SetStepProgress(((ConversionJob)sender).Progress);
+            }
+        }
+
+        private class NoTextException : Exception
+        {
+            public NoTextException(Recipe recipe) : base($"{recipe.Name} found no text.")
+            {
+                this.TextSource = recipe.TextSource;
+            }
+
+            public TextSource TextSource
+            {
+                get;
             }
         }
     }
