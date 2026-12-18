@@ -17,7 +17,8 @@
     Debug or Release.
 
 .PARAMETER Installer
-    Also build the MSI installer (Installer\bin\x64\<Configuration>\FileConverter-AnyFormat-setup.msi).
+    Also build the setup program (Installer\bin\FileConverter-AnyFormat-setup.exe and .bin) with Inno Setup, which is
+    downloaded from nuget.org the first time.
 
 .EXAMPLE
     .\Build.ps1 -DotnetPath C:\Tools\dotnet\dotnet.exe
@@ -110,13 +111,7 @@ if (-not (Test-Path (Join-Path $referencesRoot 'build\.NETFramework\v4.8\mscorli
 
 $references = Join-Path $referencesRoot 'build'
 
-if ($Installer) {
-    # Building the installer project also builds the application projects it references.
-    $project = Join-Path $source 'Installer\Installer.wixproj'
-}
-else {
-    $project = Join-Path $source 'Application\FileConverter\FileConverter.csproj'
-}
+$project = Join-Path $source 'Application\FileConverter\FileConverter.csproj'
 
 $arguments = @(
     'msbuild', $project, '-restore', '-nologo', '-verbosity:minimal',
@@ -135,6 +130,30 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host ''
 Write-Host "Application: $(Join-Path $repository "Application\FileConverter\bin\x64\$Configuration\FileConverter.exe")"
+
 if ($Installer) {
-    Write-Host "Installer:   $(Join-Path $repository "Installer\bin\x64\$Configuration\FileConverter-AnyFormat-setup.msi")"
+    $innoSetupVersion = '6.7.3'
+    $innoSetupSha512 = 'rdSE25v0Im6KKD2sH275qceul818uExubvAWG4BbHHuEAwnknapphEuwqOV77F3JunurFXF9vSfZJp7wkuBUxA=='
+    $innoSetupRoot = Join-Path $buildEnvironment "innosetup-$innoSetupVersion"
+    $compiler = Join-Path $innoSetupRoot 'tools\ISCC.exe'
+    if (-not (Test-Path $compiler)) {
+        $package = Join-Path $buildEnvironment "tools.innosetup.$innoSetupVersion.nupkg"
+        Write-Host "Downloading Inno Setup $innoSetupVersion."
+        (New-Object Net.WebClient).DownloadFile("https://api.nuget.org/v3-flatcontainer/tools.innosetup/$innoSetupVersion/tools.innosetup.$innoSetupVersion.nupkg", $package)
+        $sha512 = [Convert]::ToBase64String([Security.Cryptography.SHA512]::Create().ComputeHash([IO.File]::ReadAllBytes($package)))
+        if ($sha512 -ne $innoSetupSha512) {
+            Remove-Item $package
+            throw 'The Inno Setup package does not match its recorded hash.'
+        }
+
+        [IO.Compression.ZipFile]::ExtractToDirectory($package, $innoSetupRoot)
+    }
+
+    Write-Host 'Compressing the setup program. This takes several minutes.'
+    & $compiler /Qp "/DBinDirectory=$source\Application\FileConverter\bin\x64\$Configuration" (Join-Path $source 'Installer\Setup.iss')
+    if ($LASTEXITCODE -ne 0) {
+        throw "Inno Setup failed (exit code $LASTEXITCODE)."
+    }
+
+    Write-Host "Installer:   $(Join-Path $repository 'Installer\bin\FileConverter-AnyFormat-setup.exe') (keep the .bin file next to it)"
 }
