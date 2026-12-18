@@ -56,7 +56,8 @@ else {
         $serverKey.SetValue('Assembly', $assemblyName.FullName)
         $serverKey.SetValue('Class', $className)
         $serverKey.SetValue('RuntimeVersion', 'v4.0.30319')
-        $serverKey.SetValue('CodeBase', (New-Object Uri $library).AbsoluteUri)
+        # .NET doesn't decode the escaped characters of this address: it must keep its spaces.
+        $serverKey.SetValue('CodeBase', 'file:///' + $library.Replace('\', '/'))
     }
 
     $serverKey = $classKey.CreateSubKey('InprocServer32')

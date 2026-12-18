@@ -61,7 +61,6 @@ Type: filesandordirs; Name: "{app}\Tools"
 [Files]
 Source: "{#BinDirectory}\*"; DestDir: "{app}"; Excludes: "\*.pdb,\Magick.Native-Q16-arm64.dll,\Magick.Native-Q16-x86.dll"; Flags: recursesubdirs ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
@@ -98,9 +97,7 @@ function MsiEnumRelatedProducts(UpgradeCode: String; Reserved, Index: DWORD; Pro
 function GetExtensionUrl(Param: String): String;
 begin
   Result := ExpandConstant('{app}\FileConverterExtension.dll');
-  StringChangeEx(Result, '%', '%25', True);
-  StringChangeEx(Result, '#', '%23', True);
-  StringChangeEx(Result, ' ', '%20', True);
+  // .NET doesn't decode the escaped characters of this address: it must keep its spaces.
   StringChangeEx(Result, '\', '/', True);
   Result := 'file:///' + Result;
 end;
