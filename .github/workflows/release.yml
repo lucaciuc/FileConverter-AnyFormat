@@ -1,0 +1,132 @@
+# Builds the setup program each time something new is pushed on main, tests it, and publishes it as a new release.
+#
+# The major and minor numbers of the version come from Application/FileConverter/Properties/AssemblyInfo.cs. The last number
+# is the one that follows the latest release. Nothing is published if the build or a test fails.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    # These changes don't affect the application.
+    paths-ignore:
+      - 'README.md'
+      - '.github/ISSUE_TEMPLATE/**'
+      - 'Resources/Screenshots/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One release at a time. If several pushes wait, only the last one is built: it contains the others.
+concurrency:
+  group: release
+
+defaults:
+  run:
+    shell: powershell
+
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.401
+
+      - name: Choose the version
+        id: version
+        run: |
+          $path = 'Application\FileConverter\Properties\AssemblyInfo.cs'
+          $content = [IO.File]::ReadAllText("$PWD\$path")
+          $match = [regex]::Match($content, '(?m)^\[assembly: AssemblyVersion\("(\d+\.\d+)\.')
+          if (-not $match.Success) { throw "No version in $path." }
+          $series = $match.Groups[1].Value
+          $tags = @(git ls-remote --tags origin "refs/tags/v$series.*")
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot list the tags.' }
+          $patches = @($tags | ForEach-Object { if ($_ -match "refs/tags/v$([regex]::Escape($series))\.(\d+)$") { [int]$Matches[1] } })
+          $patch = if ($patches.Count -eq 0) { 0 } else { ($patches | Measure-Object -Maximum).Maximum + 1 }
+          $version = "$series.$patch"
+          [IO.File]::WriteAllText("$PWD\$path", ($content -replace '(?m)^(\[assembly: Assembly(?:File)?Version\(")[^"]+', "`${1}$version.0"), (New-Object Text.UTF8Encoding $true))
+          "version=$version" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Version $version"
+
+      # The programs only change with their manifest. They are kept for the next builds.
+      - name: Restore the bundled programs
+        id: tools
+        uses: actions/cache/restore@v6
+        with:
+          path: Middleware/Tools
+          key: tools-${{ hashFiles('Middleware/Tools.xml', 'Middleware/Fetch-Tools.ps1') }}
+
+      - name: Download the bundled programs
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File Middleware\Fetch-Tools.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Some programs could not be downloaded.' }
+          Remove-Item "$env:TEMP\fc-tools" -Recurse -Force
+
+      - name: Keep the bundled programs
+        if: steps.tools.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: Middleware/Tools
+          key: ${{ steps.tools.outputs.cache-primary-key }}
+
+      - name: Build the setup program
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1 -Configuration Release -Installer
+          if ($LASTEXITCODE -ne 0) { throw 'The build failed.' }
+
+      - name: Test the setup program
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File Installer\Test-Setup.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'The tests failed.' }
+
+      - name: Publish the release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $tag = "v$env:VERSION"
+          $setup = 'Installer\bin\FileConverter-AnyFormat-setup.exe'
+          $data = 'Installer\bin\FileConverter-AnyFormat-setup-1.bin'
+          $files = @(Get-ChildItem Installer\bin -File)
+          if ($files.Count -ne 2 -or -not (Test-Path $setup) -or -not (Test-Path $data)) { throw "Unexpected files: $($files.Name -join ', ')" }
+
+          # What changed since the previous release.
+          $previous = gh release list --limit 1 --exclude-drafts --json tagName --jq '.[].tagName'
+          $changes = if ($previous) { gh api "repos/$env:GITHUB_REPOSITORY/compare/$previous...$env:GITHUB_SHA" --jq '.commits[].commit.message | split("\n")[0] | "- " + .' } else { @("The [change log](https://github.com/$env:GITHUB_REPOSITORY/blob/main/CHANGELOG.md) lists everything that this edition adds.") }
+
+          $size = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1GB, 1)
+          $notes = @(
+              '## Install'
+              ''
+              "1. Download **both files** below in the same folder ($size GB): ``$(Split-Path $setup -Leaf)`` and ``$(Split-Path $data -Leaf)``."
+              '2. Open the `.exe` file. Windows may warn about an unknown publisher, because the setup program is not signed.'
+              '3. Right-click any file in Explorer. On Windows 11, choose **Show more options**.'
+              ''
+              'It needs 64-bit Windows and the [Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe). It replaces the previous version and keeps your settings.'
+              ''
+              '## Changes'
+              ''
+              $changes
+              ''
+              '## SHA-256'
+              ''
+              '```'
+              $files | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLowerInvariant())  $($_.Name)" }
+              '```'
+              ''
+              "The bundled programs, their licenses and their source code are listed in [Tools.xml](https://github.com/$env:GITHUB_REPOSITORY/blob/$tag/Middleware/Tools.xml)."
+          )
+          [IO.File]::WriteAllLines("$PWD\notes.md", [string[]]$notes)
+
+          # The release stays a draft until its files are uploaded.
+          gh release create $tag $setup $data --draft --target $env:GITHUB_SHA --title "File Converter - Any Format $env:VERSION" --notes-file notes.md
+          if ($LASTEXITCODE -ne 0) { throw 'The release could not be created.' }
+          gh release edit $tag --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw 'The release could not be published.' }

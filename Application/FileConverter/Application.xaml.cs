@@ -36,11 +36,13 @@ namespace FileConverter
 
     public partial class Application : System.Windows.Application
     {
+        // The version is in AssemblyInfo.cs. The release workflow chooses the last number.
+        private static readonly System.Version AssemblyVersion = typeof(Application).Assembly.GetName().Version;
         private static readonly Version Version = new Version()
                                                       {
-                                                          Major = 3,
-                                                          Minor = 0,
-                                                          Patch = 0,
+                                                          Major = AssemblyVersion.Major,
+                                                          Minor = AssemblyVersion.Minor,
+                                                          Patch = AssemblyVersion.Build,
                                                       };
 
         public const string RepositoryUrl = "https://github.com/lucaciuc/FileConverter-AnyFormat";

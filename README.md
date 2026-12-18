@@ -9,6 +9,10 @@ An extended edition of <a href="https://github.com/Tichau/FileConverter">File Co
 
 [File Converter](https://github.com/Tichau/FileConverter) by Adrien Allard converts files from the Explorer menu, within categories: audio to audio, pictures to pictures. This edition removes that limit. An mp3 can become a Word document, a PDF can become an audiobook, a photo can become a 3D relief, and any file can become a `.dat`.
 
+## Download
+
+**[Download the latest version](https://github.com/lucaciuc/FileConverter-AnyFormat/releases/latest)**: save both files in the same folder, then open `FileConverter-AnyFormat-setup.exe`.
+
 ## What I added
 
 | | Original 2.2 | Any Format 3.0 |
@@ -98,6 +102,8 @@ powershell -ExecutionPolicy Bypass -File Build.ps1 -DotnetPath C:\path\to\dotnet
 ```
 
 Add `-Configuration Release` for a release build and `-Installer` to also build the setup program. The script downloads the .NET Framework 4.8 reference assemblies from nuget.org and keeps NuGet packages and SDK caches in `%TEMP%\fc-tools\build-env`. `Build.Portable.targets` supplies what Visual Studio's MSBuild adds for these projects (NuGet references, XAML compilation, satellite assemblies); Visual Studio builds do not use it.
+
+Each push on `main` that changes the application is built by [GitHub](.github/workflows/release.yml). The setup program is installed and tested there, then published as a new release. To start a new series (3.1 for example), change the version in `Application/FileConverter/Properties/AssemblyInfo.cs`.
 
 The setup program is a product of its own, "File Converter (any format)": it can be installed next to the original File Converter, and replaces the former MSI. It is made of two files that must stay together: `FileConverter-AnyFormat-setup.exe`, and a `.bin` file with the content. Windows checks the whole setup program before it asks for administrator rights, so a small one starts faster. It requires the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe), and is not signed. `/CURRENTUSER` installs without administrator rights, for the current user only. There is no automatic update: the update service only knows the releases of the original.
 

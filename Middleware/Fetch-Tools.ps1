@@ -94,13 +94,24 @@ function Save-Download([string] $id, [System.Xml.XmlElement] $download) {
 
     Write-Host "    download $url"
     $partial = "$path.part"
-    $client = New-Object System.Net.WebClient
-    $client.Headers.Add('User-Agent', 'FileConverter-Fetch-Tools')
-    try {
-        $client.DownloadFile($url, $partial)
-    }
-    finally {
-        $client.Dispose()
+    for ($attempt = 1; ; $attempt++) {
+        $client = New-Object System.Net.WebClient
+        $client.Headers.Add('User-Agent', 'FileConverter-Fetch-Tools')
+        try {
+            $client.DownloadFile($url, $partial)
+            break
+        }
+        catch {
+            if ($attempt -ge 3) {
+                throw
+            }
+
+            Write-Host "    failed, try again: $($_.Exception.Message)"
+            Start-Sleep -Seconds (10 * $attempt)
+        }
+        finally {
+            $client.Dispose()
+        }
     }
 
     $actual = Get-Sha256 $partial

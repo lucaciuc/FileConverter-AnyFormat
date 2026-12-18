@@ -76,7 +76,7 @@
     </Tool>
 
     <Tool Id="libreoffice" Name="LibreOffice" Version="26.8.2" License="MPL-2.0" Homepage="https://www.libreoffice.org/" Source="https://www.libreoffice.org/about-us/source-code/">
-        <Download Type="msi" Url="https://download.documentfoundation.org/libreoffice/stable/26.8.2/win/x86_64/LibreOffice_26.8.2_Win_x86-64.msi" Sha256="ff4b911403b67ee9e6249f820f9782c44bb32c94fdaa45b0da53a8e419e5307a" />
+        <Download Type="msi" Url="https://downloadarchive.documentfoundation.org/libreoffice/old/26.8.2.2/win/x86_64/LibreOffice_26.8.2.2_Win_x86-64.msi" Sha256="ff4b911403b67ee9e6249f820f9782c44bb32c94fdaa45b0da53a8e419e5307a" />
         <!-- Offline help and readmes are not needed to convert files. System and System64 hold the Visual C++ runtime that
              the LibreOffice installer puts in Windows: like Ghostscript, LibreOffice uses the runtime installed on the computer. -->
         <Remove Path="help" />
