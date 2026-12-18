@@ -84,7 +84,7 @@ jobs:
 
       - name: Test the setup program
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File Installer\Test-Setup.ps1
+          powershell -NoProfile -ExecutionPolicy Bypass -File Installer\Test-Setup.ps1 -AllUsers
           if ($LASTEXITCODE -ne 0) { throw 'The tests failed.' }
 
       - name: Publish the release

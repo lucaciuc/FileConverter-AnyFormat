@@ -1,20 +1,24 @@
 <#
 .SYNOPSIS
-    Installs the setup program for the current user, converts a few files, then uninstalls it.
+    Installs the setup program, converts a few files, then uninstalls it.
 
 .DESCRIPTION
-    Run by the release workflow before a version is published. It needs no administrator rights: the files go in a temporary
-    folder. Fails if the Explorer menu can't be loaded, if a conversion fails, or if something is left after the uninstallation.
+    Run by the release workflow before a version is published. By default, it installs for the current user in a temporary
+    folder, without administrator rights. Fails if the Explorer menu can't be loaded, if a conversion fails, or if something is left after the uninstallation.
 
 .PARAMETER Setup
     The setup program. Defaults to the one that Build.ps1 -Installer creates.
+
+.PARAMETER AllUsers
+    Install in Program Files for all the users, like most people do. Needs administrator rights.
 
 .EXAMPLE
     .\Installer\Test-Setup.ps1
 #>
 [CmdletBinding()]
 param(
-    [string] $Setup
+    [string] $Setup,
+    [switch] $AllUsers
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,8 +27,19 @@ if (-not $Setup) {
     $Setup = Join-Path $PSScriptRoot 'bin\FileConverter-AnyFormat-setup.exe'
 }
 
-$root = Join-Path ([IO.Path]::GetTempPath()) "fc-test-$PID"
-$application = Join-Path $root 'File Converter'
+# GetFullPath replaces the short names (RUNNER~1) that the temporary folder can have.
+$root = Join-Path ([IO.Path]::GetFullPath([IO.Path]::GetTempPath())) "fc-test-$PID"
+if ($AllUsers) {
+    $application = Join-Path $env:ProgramFiles 'File Converter Any Format'
+    $registry = [Microsoft.Win32.Registry]::LocalMachine
+    $options = '/ALLUSERS'
+}
+else {
+    $application = Join-Path $root 'File Converter'
+    $registry = [Microsoft.Win32.Registry]::CurrentUser
+    $options = "/CURRENTUSER `"/DIR=$application`""
+}
+
 $samples = Join-Path $root 'samples'
 $classKey = 'Software\Classes\CLSID\{FFB4211D-8736-49EF-8EA3-4333FA9FCA02}'
 $script:failures = 0
@@ -91,15 +106,15 @@ function Test-Conversion([string] $inputName, [string] $format, [string] $expect
     }
 }
 
-if ([Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($classKey)) {
-    throw 'An Explorer menu is already registered for the current user. Remove it first (Register-ExplorerMenu.ps1 -Remove, or uninstall the application).'
+if ($registry.OpenSubKey($classKey)) {
+    throw 'An Explorer menu is already registered. Remove it first (Register-ExplorerMenu.ps1 -Remove, or uninstall the application).'
 }
 
 try {
     New-Samples
 
     $timer = [Diagnostics.Stopwatch]::StartNew()
-    $process = Start-Process -FilePath $Setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER `"/DIR=$application`" `"/LOG=$root\setup.log`"" -PassThru -Wait
+    $process = Start-Process -FilePath $Setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART $options `"/LOG=$root\setup.log`"" -PassThru -Wait
     Write-Result ($process.ExitCode -eq 0 -and (Test-Path "$application\FileConverter.exe")) "installation ($([int]$timer.Elapsed.TotalSeconds) s, exit code $($process.ExitCode))"
 
     # Load the menu like Explorer does, in another process that will release the files.
@@ -119,15 +134,27 @@ try {
     Test-Conversion 'unknown.bin' 'mp4'
     Test-Conversion 'unknown.bin' 'zip'
 
+    # A conversion that has just been interrupted can still use the files for a moment.
+    $users = { @(Get-Process | Where-Object { $_.Path -like "$application\*" }) }
+    $timer.Restart()
+    while ((& $users).Count -gt 0 -and $timer.Elapsed.TotalSeconds -lt 20) {
+        Start-Sleep -Seconds 1
+    }
+
+    $remaining = & $users
+    Write-Result ($remaining.Count -eq 0) "no program left running ($(($remaining | ForEach-Object { $_.Name }) -join ', '))"
+    $remaining | Stop-Process -Force -ErrorAction SilentlyContinue
+
     $process = Start-Process -FilePath "$application\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -Wait
     $timer.Restart()
     while ((Test-Path "$application\unins000.exe") -and $timer.Elapsed.TotalSeconds -lt 120) {
         Start-Sleep -Seconds 1
     }
 
-    $filesCount = @(Get-ChildItem $application -Recurse -File -ErrorAction SilentlyContinue).Count
-    $isRegistered = $null -ne [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($classKey)
-    Write-Result ($filesCount -eq 0 -and -not $isRegistered) "uninstallation ($filesCount files left, menu registered: $isRegistered)"
+    $files = @(Get-ChildItem $application -Recurse -File -ErrorAction SilentlyContinue)
+    $isRegistered = $null -ne $registry.OpenSubKey($classKey)
+    Write-Result ($files.Count -eq 0 -and -not $isRegistered) "uninstallation ($($files.Count) files left, menu registered: $isRegistered)"
+    $files | Select-Object -First 50 | ForEach-Object { Write-Host "        $($_.FullName.Substring($application.Length + 1)) ($($_.Length) bytes, created $($_.CreationTime.ToString('HH:mm:ss')))" }
 }
 finally {
     if (Test-Path -LiteralPath $root) {
