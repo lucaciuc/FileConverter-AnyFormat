@@ -93,37 +93,20 @@ namespace FileConverter.Services
             return versionDescription;
         }
 
-        public async Task<string> DownloadChangeLog()
+        /// <summary>
+        /// Read the change log installed with the application.
+        /// </summary>
+        public void LoadChangeLog()
         {
-            if (this.UpgradeVersionDescription == null)
-            {
-                throw new ArgumentNullException(nameof(this.UpgradeVersionDescription));
-            }
-
-            this.UpgradeVersionDescription.ChangeLog = Properties.Resources.DownloadingChangeLog;
-
-            Uri uri = new Uri(UpgradeService.BaseURI + "CHANGELOG.md");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CHANGELOG.md");
             try
             {
-                Task<Stream> openReadTaskAsync = this.webClient.OpenReadTaskAsync(uri);
-                if (openReadTaskAsync == null)
-                {
-                    return null;
-                }
-
-                Stream stream = await openReadTaskAsync;
-                using (StreamReader reader = new StreamReader(stream))
-                {
-                    this.UpgradeVersionDescription.ChangeLog = reader.ReadToEnd();
-                }
+                this.UpgradeVersionDescription.ChangeLog = File.ReadAllText(path);
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                Debug.LogError("Error while retrieving change log.");
-                return null;
+                Debug.Log($"Can't read the change log: {exception.Message}");
             }
-
-            return this.UpgradeVersionDescription.ChangeLog;
         }
 
         public async Task StartUpgrade()

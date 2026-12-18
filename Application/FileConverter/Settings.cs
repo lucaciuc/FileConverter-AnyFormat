@@ -7,6 +7,8 @@ namespace FileConverter
     using System.Collections.ObjectModel;
     using System.Globalization;
 
+    using FileConverter.Views;
+
     using CommunityToolkit.Mvvm.ComponentModel;
 
     [XmlRoot]
@@ -129,6 +131,13 @@ namespace FileConverter
                 this.conversionPresets = value;
                 this.OnPropertyChanged();
             }
+        }
+
+        [XmlElement]
+        public ApplicationTheme Theme
+        {
+            get;
+            set;
         }
 
         [XmlElement]

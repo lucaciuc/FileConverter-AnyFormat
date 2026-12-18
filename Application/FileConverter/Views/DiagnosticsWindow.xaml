@@ -7,8 +7,9 @@
         xmlns:project="clr-namespace:FileConverter.Properties"
         xmlns:local="clr-namespace:FileConverter"
         xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
-        mc:Ignorable="d"
-        Height="600" Width="800" Icon="/FileConverter;component/Resources/ApplicationIcon.ico"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d" Style="{StaticResource AppWindow}"
+        Height="620" Width="900" MinHeight="300" MinWidth="480" Icon="/FileConverter;component/Resources/ApplicationIcon.ico"
         DataContext="{Binding Diagnostics, Source={StaticResource Locator}}">
     <behaviors:Interaction.Triggers>
         <behaviors:EventTrigger EventName="Closing">
@@ -18,37 +19,26 @@
     <Window.Title>
         <Binding Converter="{StaticResource ApplicationVersionToApplicationName}" Mode="OneWay" Path="(local:Application.ApplicationVersion)"/>
     </Window.Title>
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="60" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+    <DockPanel Margin="24,16">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static project:Resources.Diagnostics}" Style="{StaticResource PageTitle}" Margin="0,0,0,12"/>
 
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="60" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <Image Grid.Column="0" Height="48" Width="48" HorizontalAlignment="Center" VerticalAlignment="Center" Source="/Resources/LogIcon.png" />
-            <Label Grid.Column="1" Content="{x:Static project:Resources.Diagnostics}" VerticalAlignment="Center" FontSize="18" FontWeight="Bold" />
-        </Grid>
-
-        <TabControl Grid.Row="1" Margin="5" ItemsSource="{Binding Path=(diagnostics:Debug.Data), Mode=OneWay}">
-            <TabControl.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock Text="{Binding Name}"/>
-                </DataTemplate>
-            </TabControl.ItemTemplate>
-            <TabControl.ContentTemplate>
-                <DataTemplate DataType="{x:Type diagnostics:DiagnosticsData}">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" CanContentScroll="True">
-                        <TextBox TextWrapping="NoWrap" FontFamily="Consolas" IsReadOnly="True"
-                                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="False"
-                                   Text="{Binding Content, Mode=OneWay}" />
-                    </ScrollViewer>
-                </DataTemplate>
-            </TabControl.ContentTemplate>
-        </TabControl>
-    </Grid>
+        <Border Style="{StaticResource SurfaceCard}" Padding="0" Margin="0">
+            <TabControl ItemsSource="{Binding Path=(diagnostics:Debug.Data), Mode=OneWay}" Background="Transparent" SelectedIndex="0"
+                        materialDesign:ColorZoneAssist.Mode="Standard" HorizontalContentAlignment="Left">
+                <TabControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}"/>
+                    </DataTemplate>
+                </TabControl.ItemTemplate>
+                <TabControl.ContentTemplate>
+                    <DataTemplate DataType="{x:Type diagnostics:DiagnosticsData}">
+                        <TextBox TextWrapping="NoWrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" IsReadOnly="True" BorderThickness="0" Padding="16,12"
+                                 materialDesign:TextFieldAssist.DecorationVisibility="Hidden" VerticalContentAlignment="Top"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 Text="{Binding Content, Mode=OneWay}" />
+                    </DataTemplate>
+                </TabControl.ContentTemplate>
+            </TabControl>
+        </Border>
+    </DockPanel>
 </Window>

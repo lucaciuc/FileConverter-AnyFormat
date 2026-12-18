@@ -28,7 +28,7 @@ namespace FileConverter.ViewModels
         public UpgradeViewModel()
         {
             this.upgradeService = Ioc.Default.GetRequiredService<IUpgradeService>();
-            this.upgradeService.DownloadChangeLog();
+            this.upgradeService.LoadChangeLog();
         }
 
         public ICommand DownloadInstallerCommand

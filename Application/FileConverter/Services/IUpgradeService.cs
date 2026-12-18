@@ -15,7 +15,7 @@ namespace FileConverter.Services
 
         Task<UpgradeVersionDescription> CheckForUpgrade();
 
-        Task<string> DownloadChangeLog();
+        void LoadChangeLog();
 
         Task StartUpgrade();
 

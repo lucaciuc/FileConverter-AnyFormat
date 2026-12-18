@@ -38,10 +38,13 @@ namespace FileConverter
     {
         private static readonly Version Version = new Version()
                                                       {
-                                                          Major = 2,
-                                                          Minor = 2,
+                                                          Major = 3,
+                                                          Minor = 0,
                                                           Patch = 0,
                                                       };
+
+        public const string RepositoryUrl = "https://github.com/lucaciuc/FileConverter-AnyFormat";
+        public const string IssuesUrl = RepositoryUrl + "/issues";
 
         private bool needToRunConversionThread;
         private bool cancelAutoExit;
@@ -92,6 +95,8 @@ namespace FileConverter
             this.RegisterServices();
 
             this.Initialize();
+
+            ThemeManager.Apply(Ioc.Default.GetRequiredService<ISettingsService>().Settings?.Theme ?? ApplicationTheme.System);
 
             // Navigate to the wanted view.
             INavigationService navigationService = Ioc.Default.GetRequiredService<INavigationService>();

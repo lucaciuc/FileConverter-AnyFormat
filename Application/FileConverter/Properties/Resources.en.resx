@@ -613,4 +613,34 @@ use maj for uppercase version</value>
   <data name="StringRenamedcopyName" xml:space="preserve">
     <value>Renamed copy (not converted)</value>
   </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="ApplicationThemeSystemName" xml:space="preserve">
+    <value>Same as Windows</value>
+  </data>
+  <data name="ApplicationThemeLightName" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ApplicationThemeDarkName" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="AboutThisEdition" xml:space="preserve">
+    <value>Any-format edition by lucaciuc: any file to any format, with a conversion engine that chains the bundled programs.</value>
+  </data>
+  <data name="OriginalApplication" xml:space="preserve">
+    <value>Based on File Converter</value>
+  </data>
+  <data name="AboutOriginalApplication" xml:space="preserve">
+    <value>Created by Adrien Allard, with the help of many contributors. Copyright © Adrien Allard, GPL version 3. Donations go to the original author.</value>
+  </data>
+  <data name="WelcomeStep1" xml:space="preserve">
+    <value>Right-click one or several files. On Windows 11, choose "Show more options".</value>
+  </data>
+  <data name="WelcomeStep2" xml:space="preserve">
+    <value>Open "File Converter (any format)" and pick the format you want.</value>
+  </data>
+  <data name="WelcomeStep3" xml:space="preserve">
+    <value>The converted file appears next to the original one, which is kept.</value>
+  </data>
 </root>

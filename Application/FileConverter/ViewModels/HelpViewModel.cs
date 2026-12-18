@@ -1,4 +1,4 @@
-// <copyright file="HelpViewModel.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
+﻿// <copyright file="HelpViewModel.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 
 namespace FileConverter.ViewModels
 {
@@ -37,6 +37,8 @@ namespace FileConverter.ViewModels
                 return this.closeCommand;
             }
         }
+
+        public ICommand ShowSettingsCommand => new RelayCommand(() => Ioc.Default.GetRequiredService<INavigationService>().Show(Pages.Settings));
 
         private void Close(CancelEventArgs args)
         {

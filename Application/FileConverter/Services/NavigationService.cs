@@ -6,6 +6,8 @@ namespace FileConverter.Services
     using System.Collections.Generic;
     using System.Windows;
 
+    using FileConverter.Views;
+
     using CommunityToolkit.Mvvm.ComponentModel;
     using CommunityToolkit.Mvvm.DependencyInjection;
 
@@ -43,6 +45,7 @@ namespace FileConverter.Services
                 if (pageInfo.Instance == null || !pageInfo.Instance.IsLoaded)
                 {
                     pageInfo.Instance = Activator.CreateInstance(pageInfo.Type) as Window;
+                    ThemeManager.ApplyToTitleBar(pageInfo.Instance);
                 }
 
                 Diagnostics.Debug.Log($"Show page {pageKey}.");

@@ -5,10 +5,11 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:fileConverter="clr-namespace:FileConverter"
         xmlns:project="clr-namespace:FileConverter.Properties"
-        xmlns:gif="http://wpfanimatedgif.codeplex.com"
+        xmlns:generic="clr-namespace:FileConverter.ValueConverters.Generic"
         xmlns:behaviors="http://schemas.microsoft.com/xaml/behaviors"
-        mc:Ignorable="d" Icon="/FileConverter;component/Resources/ApplicationIcon.ico" WindowStartupLocation="CenterScreen" WindowStyle="ToolWindow" ResizeMode="NoResize" 
-        Width="1000" Height="880"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d" Icon="/FileConverter;component/Resources/ApplicationIcon.ico" WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize" Style="{StaticResource AppWindow}"
+        Width="820" SizeToContent="Height"
         DataContext="{Binding Help, Source={StaticResource Locator}}">
     <behaviors:Interaction.Triggers>
         <behaviors:EventTrigger EventName="Closing">
@@ -16,17 +17,54 @@
         </behaviors:EventTrigger>
     </behaviors:Interaction.Triggers>
     <Window.Resources>
+        <generic:IcoFileSizeSelectorConverter x:Key="IcoFileSizeSelector" />
+        <Style x:Key="StepIcon" TargetType="materialDesign:PackIcon">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="StepText" TargetType="TextBlock">
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,12,0,0"/>
+        </Style>
     </Window.Resources>
     <Window.Title>
         <Binding Converter="{StaticResource ApplicationVersionToApplicationName}" Mode="OneWay" Path="(fileConverter:Application.ApplicationVersion)"/>
     </Window.Title>
-    <StackPanel Margin="5" VerticalAlignment="Center">
-        <TextBlock Margin="0,0,0,4"  Text="{x:Static project:Resources.FileConverterStartHelp1}" TextWrapping="Wrap" FontWeight="Bold" FontSize="13.333"/>
-        <TextBlock Text="{x:Static project:Resources.FileConverterStartHelp2}" TextWrapping="Wrap"/>
-        <TextBlock Text="{x:Static project:Resources.FileConverterStartHelp3}" TextWrapping="Wrap" />
-        <Image Margin="0,7,0,7" HorizontalAlignment="Left" Height="Auto" VerticalAlignment="Top" Width="Auto" 
-               gif:ImageBehavior.AnimatedSource="/FileConverter;component/Resources/FileConverterUsage.gif"
-               Stretch="Fill"/>
-        <Button Content="{x:Static project:Resources.Ok}" Height="28" Command="{Binding CloseCommand}"/>
+    <StackPanel Margin="24,20">
+        <DockPanel Margin="0,0,0,16">
+            <Image Source="{Binding Source=/FileConverter;component/Resources/ApplicationIcon.ico, Converter={StaticResource IcoFileSizeSelector}, ConverterParameter=256}" Width="48" Height="48" Margin="0,0,16,0" VerticalAlignment="Top"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{x:Static project:Resources.FileConverterStartHelp1}" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="17"/>
+                <TextBlock Text="{x:Static project:Resources.FileConverterStartHelp2}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <TextBlock Text="{x:Static project:Resources.FileConverterStartHelp3}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            </StackPanel>
+        </DockPanel>
+        <UniformGrid Rows="1" Margin="-4,0,-4,16">
+            <Border Style="{StaticResource SurfaceCard}" Margin="4,0">
+                <StackPanel>
+                    <materialDesign:PackIcon Kind="CursorDefaultClickOutline" Style="{StaticResource StepIcon}"/>
+                    <TextBlock Text="{x:Static project:Resources.WelcomeStep1}" Style="{StaticResource StepText}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SurfaceCard}" Margin="4,0">
+                <StackPanel>
+                    <materialDesign:PackIcon Kind="FormatListBulleted" Style="{StaticResource StepIcon}"/>
+                    <TextBlock Text="{x:Static project:Resources.WelcomeStep2}" Style="{StaticResource StepText}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SurfaceCard}" Margin="4,0">
+                <StackPanel>
+                    <materialDesign:PackIcon Kind="FileCheckOutline" Style="{StaticResource StepIcon}"/>
+                    <TextBlock Text="{x:Static project:Resources.WelcomeStep3}" Style="{StaticResource StepText}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="{x:Static project:Resources.Settings}" Command="{Binding ShowSettingsCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0"/>
+            <Button Content="{x:Static project:Resources.Ok}" Command="{Binding CloseCommand}" IsDefault="True" Style="{StaticResource MaterialDesignFlatMidBgButton}" MinWidth="96"/>
+        </StackPanel>
     </StackPanel>
 </Window>

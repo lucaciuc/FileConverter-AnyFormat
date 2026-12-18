@@ -1,4 +1,4 @@
-// <copyright file="SettingsViewModel.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
+﻿// <copyright file="SettingsViewModel.cs" company="AAllard">License: http://www.gnu.org/licenses/gpl.html GPL version 3.</copyright>
 
 namespace FileConverter.ViewModels
 {
@@ -33,10 +33,8 @@ namespace FileConverter.ViewModels
         private PresetFolderNode selectedFolder;
         private PresetNode selectedPreset;
         private Settings settings;
-        private bool displaySeeChangeLogLink = true;
 
         private RelayCommand<string> openUrlCommand;
-        private RelayCommand getChangeLogContentCommand;
         private RelayCommand createFolderCommand;
         private RelayCommand newPresetCommand;
         private RelayCommand duplicatePresetCommand;
@@ -58,7 +56,7 @@ namespace FileConverter.ViewModels
         /// </summary>
         public SettingsViewModel()
         {
-            this.getChangeLogContentCommand = new RelayCommand(this.DownloadChangeLogAction);
+            Ioc.Default.GetRequiredService<IUpgradeService>().LoadChangeLog();
             this.openUrlCommand = new RelayCommand<string>((url) => Process.Start(url));
             this.createFolderCommand = new RelayCommand(this.CreateFolder);
             this.newPresetCommand = new RelayCommand(() => this.AddNewPreset(false));
@@ -304,6 +302,23 @@ namespace FileConverter.ViewModels
             }
         }
 
+        public ApplicationTheme[] Themes => new[] { ApplicationTheme.System, ApplicationTheme.Light, ApplicationTheme.Dark };
+
+        /// <summary>
+        /// Gets or sets the theme of the application. It is applied immediately, and restored if the settings are not saved.
+        /// </summary>
+        public ApplicationTheme Theme
+        {
+            get => this.Settings.Theme;
+
+            set
+            {
+                this.Settings.Theme = value;
+                ThemeManager.Apply(value);
+                this.OnPropertyChanged();
+            }
+        }
+
         public CultureInfo[] SupportedCultures
         {
             get => this.supportedCultures;
@@ -334,23 +349,6 @@ namespace FileConverter.ViewModels
             }
         }
         
-        public bool DisplaySeeChangeLogLink
-        {
-            get
-            {
-                return this.displaySeeChangeLogLink;
-            }
-
-            private set
-            {
-                this.displaySeeChangeLogLink = value;
-
-                this.OnPropertyChanged();
-            }
-        }
-        
-        public ICommand GetChangeLogContentCommand => this.getChangeLogContentCommand;
-
         public ICommand OpenUrlCommand => this.openUrlCommand;
 
         public ICommand CreateFolderCommand => this.createFolderCommand;
@@ -466,13 +464,6 @@ namespace FileConverter.ViewModels
             this.saveCommand.NotifyCanExecuteChanged();
         }
 
-        private void DownloadChangeLogAction()
-        {
-            IUpgradeService upgradeService = Ioc.Default.GetRequiredService<IUpgradeService>();
-            upgradeService.DownloadChangeLog();
-            this.DisplaySeeChangeLogLink = false;
-        }
-
         private void InitializePresetFolders()
         {
             this.presetsRootFolder = new PresetFolderNode(null, null);
@@ -530,6 +521,7 @@ namespace FileConverter.ViewModels
             // This view model outlives the window: it must not keep the settings that have just been replaced.
             this.SelectedItem = null;
             this.Settings = settingsService.Settings;
+            this.Theme = this.Settings.Theme;
             this.InitializePresetFolders();
 
             INavigationService navigationService = Ioc.Default.GetRequiredService<INavigationService>();

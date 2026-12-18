@@ -7,12 +7,14 @@
              xmlns:generic="clr-namespace:FileConverter.ValueConverters.Generic"
              xmlns:viewModels="clr-namespace:FileConverter.ViewModels"
              xmlns:services="clr-namespace:FileConverter.Services"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              ShutdownMode="OnLastWindowClose">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Views/Resources/Colors.xaml"/>
-                <ResourceDictionary Source="Views/Resources/CustomStyles.xaml"/>
+                <materialDesign:CustomColorTheme BaseTheme="Light" PrimaryColor="#0171BB" SecondaryColor="#00897B"/>
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml"/>
+                <ResourceDictionary Source="Views/Resources/Styles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <!--Global View Model Locator-->
@@ -25,31 +27,31 @@
                     <Style TargetType="FlowDocument">
                         <Setter Property="FontFamily" Value="Segoe UI" />
                         <Setter Property="TextAlignment" Value="Left" />
-                        <Setter Property="Foreground" Value="{DynamicResource Markdown_ForegroundBrush}" />
-                        <Setter Property="Background" Value="{DynamicResource Markdown_BackgroundBrush}" />
-                        <Setter Property="LineHeight" Value="9"/>
+                        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Foreground}" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="LineHeight" Value="20"/>
                         <Setter Property="FontSize" Value="13" />
                     </Style>
                 </xaml:Markdown.DocumentStyle>
 
                 <xaml:Markdown.Heading1Style>
                     <Style TargetType="Paragraph">
-                        <Setter Property="FontSize" Value="24" />
-                        <Setter Property="Foreground" Value="{DynamicResource Markdown_Heading1ForegroundBrush}" />
+                        <Setter Property="FontSize" Value="20" />
+                        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
                     </Style>
                 </xaml:Markdown.Heading1Style>
 
                 <xaml:Markdown.Heading2Style>
                     <Style TargetType="Paragraph">
-                        <Setter Property="FontSize" Value="20" />
-                        <Setter Property="Foreground" Value="{DynamicResource Markdown_Heading2ForegroundBrush}" />
+                        <Setter Property="FontSize" Value="17" />
+                        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
                     </Style>
                 </xaml:Markdown.Heading2Style>
 
                 <xaml:Markdown.Heading3Style>
                     <Style TargetType="Paragraph">
                         <Setter Property="FontSize" Value="20" />
-                        <Setter Property="Foreground" Value="{DynamicResource Markdown_Heading3ForegroundBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
                     </Style>
                 </xaml:Markdown.Heading3Style>
             </xaml:Markdown>
@@ -64,7 +66,6 @@
                 <generic:BoolToVisibility/>
             </generic:ValueConverterGroup>
 
-            <valueConverters:ConversionStateToBrush x:Key="ConversionStateToBrush" />
             <valueConverters:ConversionJobToEstimatedRemainingDuration x:Key="ConversionJobToEstimatedRemainingDuration" />
 
             <generic:ValueConverterGroup x:Key="ChangelogToMarkdown">

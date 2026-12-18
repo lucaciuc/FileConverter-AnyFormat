@@ -1535,6 +1535,96 @@ namespace FileConverter.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Theme.
+        /// </summary>
+        public static string Theme {
+            get {
+                return ResourceManager.GetString("Theme", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Same as Windows.
+        /// </summary>
+        public static string ApplicationThemeSystemName {
+            get {
+                return ResourceManager.GetString("ApplicationThemeSystemName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string ApplicationThemeLightName {
+            get {
+                return ResourceManager.GetString("ApplicationThemeLightName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string ApplicationThemeDarkName {
+            get {
+                return ResourceManager.GetString("ApplicationThemeDarkName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Any-format edition by lucaciuc: any file to any format, with a conversion engine that chains the bundled programs..
+        /// </summary>
+        public static string AboutThisEdition {
+            get {
+                return ResourceManager.GetString("AboutThisEdition", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Based on File Converter.
+        /// </summary>
+        public static string OriginalApplication {
+            get {
+                return ResourceManager.GetString("OriginalApplication", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Created by Adrien Allard and its contributors. Copyright © 2014-2026 Adrien Allard, GPL version 3. Donations go to the original author..
+        /// </summary>
+        public static string AboutOriginalApplication {
+            get {
+                return ResourceManager.GetString("AboutOriginalApplication", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Right-click one or several files. On Windows 11, choose "Show more options"..
+        /// </summary>
+        public static string WelcomeStep1 {
+            get {
+                return ResourceManager.GetString("WelcomeStep1", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Open "File Converter (any format)" and pick the format you want..
+        /// </summary>
+        public static string WelcomeStep2 {
+            get {
+                return ResourceManager.GetString("WelcomeStep2", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The converted file appears next to the original one, which is kept..
+        /// </summary>
+        public static string WelcomeStep3 {
+            get {
+                return ResourceManager.GetString("WelcomeStep3", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to other files.
         /// </summary>
         public static string OtherFiles {
