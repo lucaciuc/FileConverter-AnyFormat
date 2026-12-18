@@ -6,6 +6,7 @@ namespace FileConverter.ConversionEngine
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Text.RegularExpressions;
 
     using FileConverter.ConversionJobs;
 
@@ -14,6 +15,11 @@ namespace FileConverter.ConversionEngine
     /// </summary>
     public static class FormatCatalog
     {
+        /// <summary>
+        /// The category of the output formats that the recipes can't create: the files are only renamed.
+        /// </summary>
+        public const string RenamedCopyCategory = "Renamed copy";
+
         private const int MaximumNumberOfExtensionsInDescription = 6;
 
         private static readonly Dictionary<string, OutputType> DedicatedOutputTypes = Enum.GetValues(typeof(OutputType)).Cast<OutputType>()
@@ -29,6 +35,8 @@ namespace FileConverter.ConversionEngine
             Helpers.InputCategoryNames.AnimatedImage,
             Helpers.InputCategoryNames.Document,
         };
+
+        private static readonly Regex ValidExtensionRegex = new Regex("^[a-z0-9][a-z0-9_+~-]{0,19}$");
 
         private static readonly Lazy<Dictionary<string, string>> LazyCategories = new Lazy<Dictionary<string, string>>(FormatCatalog.ComputeCategories);
 
@@ -76,6 +84,40 @@ namespace FileConverter.ConversionEngine
                 .ThenBy(extension => FormatCatalog.GetCategory(extension), StringComparer.Ordinal);
         }
 
+        /// <summary>
+        /// Check whether a text can be the extension of the output files, even if it is not a known format.
+        /// </summary>
+        /// <param name="extension">The text.</param>
+        /// <returns>Returns true if it is a valid extension.</returns>
+        public static bool IsValidExtension(string extension) => FormatCatalog.ValidExtensionRegex.IsMatch(extension);
+
+        public static bool IsOutputFormatKnown(string extension)
+        {
+            return FormatCatalog.DedicatedOutputTypes.ContainsKey(extension) || RoutePlanner.Instance.RecipeBook.IsOutputFormatKnown(extension);
+        }
+
+        /// <summary>
+        /// Describe the files that can be converted to an output format, for the explorer extension.
+        /// </summary>
+        /// <param name="outputExtension">The extension of the converted files.</param>
+        /// <returns>The extensions, * if the other files can be converted too, and -extension if it must not be converted.</returns>
+        public static string GetReachableInputTypes(string outputExtension)
+        {
+            SortedSet<string> extensions = FormatCatalog.GetInputExtensionSet(outputExtension);
+            IEnumerable<string> result = FormatCatalog.GetInputExtensions(outputExtension);
+            if (RoutePlanner.Instance.RecipeBook.CanConvertAnyFile(outputExtension))
+            {
+                result = result.Concat(new[] { ConversionPreset.AllInputTypes });
+            }
+
+            if (!extensions.Contains(outputExtension))
+            {
+                result = result.Concat(new[] { "-" + outputExtension });
+            }
+
+            return string.Join(" ", result);
+        }
+
         public static bool CanConvert(string inputExtension, string outputExtension)
         {
             return FormatCatalog.GetInputExtensionSet(outputExtension).Contains(inputExtension);
@@ -101,12 +143,19 @@ namespace FileConverter.ConversionEngine
                 .Where(route => route.Steps != null)
                 .GroupBy(route => route.Steps, route => route.Extension);
 
-            return string.Join("\n", routes.Select(route =>
+            IEnumerable<string> descriptions = routes.Select(route =>
             {
                 string extensions = string.Join(", ", route.Take(FormatCatalog.MaximumNumberOfExtensionsInDescription));
                 int hiddenExtensionsCount = route.Count() - FormatCatalog.MaximumNumberOfExtensionsInDescription;
                 return extensions + (hiddenExtensionsCount > 0 ? $"... (+{hiddenExtensionsCount})" : string.Empty) + route.Key;
-            }));
+            });
+
+            if (preset.IsForAllInputTypes)
+            {
+                descriptions = descriptions.Concat(new[] { Properties.Resources.OtherFiles + FormatCatalog.DescribeSteps(string.Empty, preset.OutputExtension) });
+            }
+
+            return string.Join("\n", descriptions);
         }
 
         private static string DescribeSteps(string inputExtension, string outputExtension)

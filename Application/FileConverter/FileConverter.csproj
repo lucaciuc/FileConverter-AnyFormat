@@ -114,6 +114,9 @@
     <Compile Include="ConversionEngine\AssimpLibrary.cs" />
     <Compile Include="ConversionEngine\ConversionRoute.cs" />
     <Compile Include="ConversionEngine\FormatCatalog.cs" />
+    <Compile Include="ConversionEngine\Model3D.cs" />
+    <Compile Include="ConversionEngine\RawData.cs" />
+    <Compile Include="ConversionEngine\TextFormats.cs" />
     <Compile Include="ConversionEngine\Recipe.cs" />
     <Compile Include="ConversionEngine\RecipeBook.cs" />
     <Compile Include="ConversionEngine\RecipeRunner.cs" />

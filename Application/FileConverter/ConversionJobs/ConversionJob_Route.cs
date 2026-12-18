@@ -50,6 +50,12 @@ namespace FileConverter.ConversionJobs
                     this.UserState = $"{step.InputExtension} \u2192 {step.OutputExtension} ({step.Recipe.Name})";
                     this.SetStepProgress(0f);
 
+                    if (step.Recipe.Merge)
+                    {
+                        this.MergeFiles(files, Path.Combine(temporaryDirectory, $"{this.currentStepIndex}-0", "content"));
+                        files.RemoveRange(1, files.Count - 1);
+                    }
+
                     List<string> convertedFiles = new List<string>();
                     for (int index = 0; index < files.Count; index++)
                     {
@@ -101,8 +107,50 @@ namespace FileConverter.ConversionJobs
                     File.Copy(inputFilePath, outputFilePath);
                     break;
 
+                case RecipeEngine.Table:
+                    TextFormats.ConvertToTable(inputFilePath, outputFilePath);
+                    break;
+
+                case RecipeEngine.Subtitles:
+                    TextFormats.ConvertToSubtitles(inputFilePath, outputFilePath);
+                    break;
+
+                case RecipeEngine.ModelPicture:
+                    Model3D.ConvertToPicture(inputFilePath, outputFilePath, workDirectory);
+                    break;
+
+                case RecipeEngine.ModelText:
+                    Model3D.ConvertToText(inputFilePath, outputFilePath, workDirectory);
+                    break;
+
+                case RecipeEngine.Relief:
+                    Model3D.ConvertPictureToRelief(inputFilePath, outputFilePath);
+                    break;
+
+                case RecipeEngine.RawSound:
+                    RawData.ConvertToSound(inputFilePath, outputFilePath);
+                    break;
+
+                case RecipeEngine.RawPicture:
+                    RawData.ConvertToPicture(inputFilePath, outputFilePath);
+                    break;
+
+                case RecipeEngine.RawText:
+                    RawData.ConvertToText(inputFilePath, outputFilePath);
+                    break;
+
                 default:
                     throw new NotImplementedException($"Unknown recipe engine {step.Recipe.Engine}.");
+            }
+        }
+
+        private void MergeFiles(List<string> files, string directory)
+        {
+            // Number the files to keep their order.
+            Directory.CreateDirectory(directory);
+            for (int index = 0; index < files.Count; index++)
+            {
+                File.Copy(files[index], Path.Combine(directory, $"{index + 1:0000}{Path.GetExtension(files[index])}"));
             }
         }
 

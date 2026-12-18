@@ -10,6 +10,11 @@ namespace FileConverter.ConversionEngine
     /// </summary>
     public class RoutePlanner
     {
+        private const int RawTextCost = 500;
+
+        private static readonly Recipe SameFormatRecipe = new Recipe { Name = "Same format", Engine = RecipeEngine.Copy };
+        private static readonly Recipe RenamedCopyRecipe = new Recipe { Name = "Renamed copy", Engine = RecipeEngine.Copy };
+
         private static readonly Lazy<RoutePlanner> LazyInstance = new Lazy<RoutePlanner>(() => new RoutePlanner(RecipeBook.Load()));
 
         public RoutePlanner(RecipeBook recipeBook)
@@ -29,13 +34,25 @@ namespace FileConverter.ConversionEngine
         /// </summary>
         /// <param name="inputExtension">The extension of the file to convert.</param>
         /// <param name="outputExtension">The extension of the converted file.</param>
-        /// <returns>The route, or null if there is none.</returns>
-        public ConversionRoute FindRoute(string inputExtension, string outputExtension)
+        /// <param name="isText">Whether the file contains text: if its extension is unknown, its raw data is taken for text.</param>
+        /// <returns>The route, or null if the file already has the output format.</returns>
+        public ConversionRoute FindRoute(string inputExtension, string outputExtension, bool isText = false)
         {
             inputExtension = inputExtension.TrimStart('.').ToLowerInvariant();
             outputExtension = outputExtension.TrimStart('.').ToLowerInvariant();
             string source = this.RecipeBook.GetCanonicalExtension(inputExtension);
             string target = this.RecipeBook.GetCanonicalExtension(outputExtension);
+
+            if (inputExtension == outputExtension)
+            {
+                return null;
+            }
+
+            if (source == target || !this.RecipeBook.IsOutputFormatKnown(target))
+            {
+                Recipe recipe = source == target ? RoutePlanner.SameFormatRecipe : RoutePlanner.RenamedCopyRecipe;
+                return new ConversionRoute(new[] { new ConversionRouteStep(recipe, inputExtension, inputExtension, outputExtension, outputExtension) });
+            }
 
             // Dijkstra's algorithm: each format is a node, and each recipe links its input formats to its output formats.
             Dictionary<string, int> costs = new Dictionary<string, int> { { source, 0 } };
@@ -70,12 +87,12 @@ namespace FileConverter.ConversionEngine
 
                 foreach (Recipe recipe in this.RecipeBook.Recipes)
                 {
-                    if (!recipe.From.TryGetValue(format, out string inputFormatName) || !this.RecipeBook.IsAvailable(recipe, format))
+                    if (!recipe.TryGetInputFormatName(format, out string inputFormatName) || !this.RecipeBook.IsAvailable(recipe, format))
                     {
                         continue;
                     }
 
-                    int cost = costs[format] + recipe.Cost;
+                    int cost = costs[format] + (isText && recipe.Engine == RecipeEngine.RawText ? RoutePlanner.RawTextCost : recipe.Cost);
                     foreach (KeyValuePair<string, string> output in recipe.To)
                     {
                         if (output.Key == format || (recipe.Final && output.Key != target) || (costs.TryGetValue(output.Key, out int knownCost) && knownCost <= cost))

@@ -37,6 +37,8 @@ namespace FileConverterExtension
             public bool Enabled;
             public int ExtensionRefCount;
 
+            public bool UsesRawData;
+
             public MenuEntry(PresetReference presetReference)
             {
                 this.PresetReference = presetReference;
@@ -151,7 +153,7 @@ namespace FileConverterExtension
                 // Make each menu item text unique using invisible zero-width spaces
                 // This prevents Windows Forms menu collision while being completely invisible to users
                 string uniqueSuffix = new string('\u200B', menuItemIndex); // Zero-Width Space characters
-                string displayText = menuEntry.PresetReference.Name + uniqueSuffix;
+                string displayText = menuEntry.PresetReference.Name + (menuEntry.UsesRawData ? " (raw data)" : string.Empty) + uniqueSuffix;
 
                 ToolStripMenuItem subItem = new ToolStripMenuItem
                 {
@@ -196,14 +198,12 @@ namespace FileConverterExtension
             foreach (string filePath in this.SelectedItemPaths)
             {
                 string extension = Path.GetExtension(filePath);
-                if (string.IsNullOrEmpty(extension))
+                if (string.IsNullOrEmpty(extension) && Directory.Exists(filePath))
                 {
                     continue;
                 }
 
-                extension = extension.Substring(1).ToLowerInvariant();
-
-                this.extensionCache.Add(extension);
+                this.extensionCache.Add(extension.TrimStart('.').ToLowerInvariant());
             }
         }
 
@@ -231,6 +231,7 @@ namespace FileConverterExtension
                     }
 
                     menuEntry.ExtensionRefCount++;
+                    menuEntry.UsesRawData |= !presetReference.HasConversionFrom(extension);
                 }
             }
 

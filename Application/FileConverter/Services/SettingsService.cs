@@ -7,6 +7,7 @@ namespace FileConverter.Services
     using System;
     using System.Diagnostics;
     using System.IO;
+    using System.Linq;
     using System.Windows;
 
     using CommunityToolkit.Mvvm.ComponentModel;
@@ -197,6 +198,12 @@ namespace FileConverter.Services
 
                     Debug.Log($"File converter settings has been imported from version {userSettings.SerializationVersion} to version {Settings.Version}.");
                     userSettings.SerializationVersion = Settings.Version;
+                    this.Save(userSettings);
+                }
+                else if (userSettings != null && userSettings.ConversionPresets.Any(preset => preset.AreSavedInputTypesOutdated))
+                {
+                    // The explorer extension reads the formats in the settings.
+                    Debug.Log("Update the input formats of the presets.");
                     this.Save(userSettings);
                 }
             }

@@ -32,6 +32,46 @@ namespace FileConverter.ConversionEngine
         /// Copy the file (the input is already a valid file of the output format).
         /// </summary>
         Copy,
+
+        /// <summary>
+        /// Separate the lines and columns of a text (see <see cref="TextFormats"/>).
+        /// </summary>
+        Table,
+
+        /// <summary>
+        /// Show the lines of a text one after the other (see <see cref="TextFormats"/>).
+        /// </summary>
+        Subtitles,
+
+        /// <summary>
+        /// Draw a 3D model (see <see cref="Model3D"/>).
+        /// </summary>
+        ModelPicture,
+
+        /// <summary>
+        /// Write the dimensions of a 3D model (see <see cref="Model3D"/>).
+        /// </summary>
+        ModelText,
+
+        /// <summary>
+        /// Convert the brightness of a picture to heights (see <see cref="Model3D"/>).
+        /// </summary>
+        Relief,
+
+        /// <summary>
+        /// Take the bytes of the file for samples (see <see cref="RawData"/>).
+        /// </summary>
+        RawSound,
+
+        /// <summary>
+        /// Take the bytes of the file for pixels (see <see cref="RawData"/>).
+        /// </summary>
+        RawPicture,
+
+        /// <summary>
+        /// Write the value of the bytes of the file, unless they are text (see <see cref="RawData"/>).
+        /// </summary>
+        RawText,
     }
 
     /// <summary>
@@ -39,6 +79,8 @@ namespace FileConverter.ConversionEngine
     /// </summary>
     public class Recipe
     {
+        private const string AnyExtension = "*";
+
         [XmlAttribute]
         public string Name
         {
@@ -88,6 +130,27 @@ namespace FileConverter.ConversionEngine
             set;
         }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the commands accept paths with any character: the files keep their name.
+        /// </summary>
+        [XmlAttribute]
+        public bool UnicodePaths
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the recipe gathers all the files of the previous step, in the content folder of
+        /// its working folder.
+        /// </summary>
+        [XmlAttribute]
+        public bool Merge
+        {
+            get;
+            set;
+        }
+
         [XmlElement("From")]
         public string SerializableFrom
         {
@@ -129,10 +192,34 @@ namespace FileConverter.ConversionEngine
             private set;
         }
 
+        /// <summary>
+        /// Gets a value indicating whether the recipe converts any file, even if its extension is unknown.
+        /// </summary>
+        [XmlIgnore]
+        public bool AcceptsAnyFile => this.SerializableFrom.Trim() == Recipe.AnyExtension;
+
+        /// <summary>
+        /// Gets a value indicating whether the recipe ignores the meaning of the file: it is only used as a last resort.
+        /// </summary>
+        [XmlIgnore]
+        public bool IsRaw => this.Engine == RecipeEngine.RawSound || this.Engine == RecipeEngine.RawPicture || this.Engine == RecipeEngine.RawText;
+
         public void Initialize(Func<string, string> getCanonicalExtension)
         {
-            this.From = Recipe.ParseFormats(this.SerializableFrom, getCanonicalExtension);
+            this.From = this.AcceptsAnyFile ? new Dictionary<string, string>() : Recipe.ParseFormats(this.SerializableFrom, getCanonicalExtension);
             this.To = Recipe.ParseFormats(this.SerializableTo, getCanonicalExtension);
+        }
+
+        /// <summary>
+        /// Get the name that the program gives to an input format.
+        /// </summary>
+        /// <param name="extension">The extension of the input format.</param>
+        /// <param name="name">The name.</param>
+        /// <returns>Returns true if the recipe can convert this format.</returns>
+        public bool TryGetInputFormatName(string extension, out string name)
+        {
+            name = extension;
+            return this.AcceptsAnyFile || this.From.TryGetValue(extension, out name);
         }
 
         private static Dictionary<string, string> ParseFormats(string formats, Func<string, string> getCanonicalExtension)

@@ -42,7 +42,7 @@ namespace FileConverter.ConversionEngine
         {
             // Many of these programs can't open a file whose path contains characters that are not in the system code page.
             string name = RecipeRunner.GetSafeName(inputFilePath);
-            if (step.Recipe.CopyInput || inputFilePath.Any(character => character > 127))
+            if (step.Recipe.CopyInput || (!step.Recipe.UnicodePaths && inputFilePath.Any(character => character > 127)))
             {
                 string copyPath = Path.Combine(workDirectory, name + Path.GetExtension(inputFilePath));
                 File.Copy(inputFilePath, copyPath);

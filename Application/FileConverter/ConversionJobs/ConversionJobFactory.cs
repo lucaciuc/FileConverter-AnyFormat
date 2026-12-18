@@ -23,7 +23,14 @@ namespace FileConverter.ConversionJobs
 
             ConversionRoute route = RoutePlanner.Instance.FindRoute(inputFileExtension, conversionPreset.OutputExtension);
             bool isDedicatedJobEnough = route != null && route.Steps.Count == 1 && route.Steps[0].Recipe.Engine == RecipeEngine.Dedicated;
-            bool isWorthATry = route == null && Helpers.IsOutputTypeCompatibleWithCategory(conversionPreset.OutputType, Helpers.GetExtensionCategory(inputFileExtension));
+            if (route != null && route.IsRaw && RawData.IsText(inputFilePath))
+            {
+                route = RoutePlanner.Instance.FindRoute(inputFileExtension, conversionPreset.OutputExtension, isText: true);
+            }
+
+            // The dedicated jobs can't guess what is in a file with an unknown extension: its raw data is a better choice.
+            string category = Helpers.GetExtensionCategory(inputFileExtension);
+            bool isWorthATry = (route == null || route.IsRaw) && category != Helpers.InputCategoryNames.Misc && Helpers.IsOutputTypeCompatibleWithCategory(conversionPreset.OutputType, category);
             if (conversionPreset.OutputType != OutputType.Other && (isDedicatedJobEnough || isWorthATry))
             {
                 return ConversionJobFactory.CreateDedicatedJob(conversionPreset, inputFilePath);
@@ -40,8 +47,7 @@ namespace FileConverter.ConversionJobs
         /// <returns>The conversion job.</returns>
         public static ConversionJob CreateDedicatedJob(ConversionPreset conversionPreset, string inputFilePath)
         {
-            string inputFileExtension = System.IO.Path.GetExtension(inputFilePath);
-            inputFileExtension = inputFileExtension.ToLowerInvariant().Substring(1, inputFileExtension.Length - 1);
+            string inputFileExtension = System.IO.Path.GetExtension(inputFilePath).TrimStart('.').ToLowerInvariant();
             if (inputFileExtension == "cda")
             {
                 return new ConversionJob_ExtractCDA(conversionPreset, inputFilePath);    

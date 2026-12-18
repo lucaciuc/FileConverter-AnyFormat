@@ -617,10 +617,10 @@ use maj for uppercase version</value>
     <value>Vulkan</value>
   </data>
   <data name="AllInputFormats" xml:space="preserve">
-    <value>Every compatible format</value>
+    <value>Every file</value>
   </data>
   <data name="AllInputFormatsTooltip" xml:space="preserve">
-    <value>Offer this preset for every file that can be converted to the output format.</value>
+    <value>Offer this preset for every file. The files that have no conversion to the output format are converted from their raw data: the result is a valid file, but it has no meaning.</value>
   </data>
   <data name="ConversionSteps" xml:space="preserve">
     <value>How the files are converted</value>
@@ -645,5 +645,14 @@ use maj for uppercase version</value>
   </data>
   <data name="StringArchiveName" xml:space="preserve">
     <value>Archive</value>
+  </data>
+  <data name="OtherFiles" xml:space="preserve">
+    <value>other files</value>
+  </data>
+  <data name="ErrorEmptyInputFile" xml:space="preserve">
+    <value>The file is empty.</value>
+  </data>
+  <data name="StringRenamedcopyName" xml:space="preserve">
+    <value>Renamed copy (not converted)</value>
   </data>
 </root>

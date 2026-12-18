@@ -220,8 +220,7 @@ namespace FileConverter.ConversionJobs
 
             this.InputFilePath = this.initialInputPath;
 
-            string extension = System.IO.Path.GetExtension(this.initialInputPath);
-            extension = extension.Substring(1, extension.Length - 1);
+            string extension = System.IO.Path.GetExtension(this.initialInputPath).TrimStart('.');
             if (!this.IsInputExtensionSupported(extension))
             {
                 this.ConversionFailed(Properties.Resources.ErrorInputTypeIncompatibleWithOutputType);

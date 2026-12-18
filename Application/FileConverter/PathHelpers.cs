@@ -151,8 +151,8 @@ namespace FileConverter
                 return "Invalid input file path (argument 0).";
             }
 
-            string inputExtension = System.IO.Path.GetExtension(inputFilePath).Substring(1);
-            string inputPathWithoutExtension = inputFilePath.Substring(0, inputFilePath.Length - inputExtension.Length - 1);
+            string inputExtension = System.IO.Path.GetExtension(inputFilePath).TrimStart('.');
+            string inputPathWithoutExtension = inputFilePath.Substring(0, inputFilePath.Length - System.IO.Path.GetExtension(inputFilePath).Length);
 
             if (string.IsNullOrEmpty(outputFilePathTemplate))
             {

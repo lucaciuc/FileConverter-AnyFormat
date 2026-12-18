@@ -3,6 +3,7 @@
 namespace FileConverter.ConversionEngine
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
 
     /// <summary>
@@ -19,6 +20,11 @@ namespace FileConverter.ConversionEngine
         {
             get;
         }
+
+        /// <summary>
+        /// Gets a value indicating whether the route uses the raw data of the file, because there is no real conversion.
+        /// </summary>
+        public bool IsRaw => this.Steps.Any(step => step.Recipe.IsRaw);
 
         public override string ToString()
         {

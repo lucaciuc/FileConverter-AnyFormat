@@ -155,11 +155,19 @@ namespace FileConverter.ViewModels
                 }
 
                 string search = this.OutputFormatSearch.Trim().TrimStart('.').ToLowerInvariant();
-                return this.OutputTypes.SourceCollection.Cast<OutputTypeViewModel>()
+                List<OutputTypeViewModel> formats = this.OutputTypes.SourceCollection.Cast<OutputTypeViewModel>()
                     .Where(format => format.Extension.Contains(search))
                     .OrderBy(format => format.Extension == search ? 0 : format.Extension.StartsWith(search) ? 1 : 2)
                     .ThenBy(format => format.Extension, StringComparer.Ordinal)
                     .ToList();
+
+                // Any extension can be used.
+                if (FormatCatalog.IsValidExtension(search) && formats.All(format => format.Extension != search))
+                {
+                    formats.Insert(FormatCatalog.IsOutputFormatKnown(search) ? 0 : formats.Count, new OutputTypeViewModel(search));
+                }
+
+                return formats;
             }
         }
 
@@ -176,6 +184,7 @@ namespace FileConverter.ViewModels
                 if (value != null && this.SelectedPreset != null && this.IsSearchingOutputFormat)
                 {
                     this.OutputFormatSearch = string.Empty;
+                    this.AddOutputTypeIfNecessary(value.Extension);
                     this.SelectedPreset.Preset.OutputExtension = value.Extension;
                 }
             }
@@ -807,8 +816,25 @@ namespace FileConverter.ViewModels
             return subFolder;
         }
 
+        private void AddOutputTypeIfNecessary(string extension)
+        {
+            List<OutputTypeViewModel> formats = (List<OutputTypeViewModel>)this.outputTypes.SourceCollection;
+            OutputTypeViewModel newFormat = new OutputTypeViewModel(extension);
+            if (formats.Contains(newFormat))
+            {
+                return;
+            }
+
+            // Keep the formats of a category together.
+            int index = formats.FindLastIndex(format => format.Category == newFormat.Category);
+            formats.Insert(index >= 0 ? index + 1 : formats.Count, newFormat);
+            this.outputTypes.Refresh();
+        }
+
         private PresetNode CreatePresetNode(ConversionPreset preset, PresetFolderNode parent)
         {
+            this.AddOutputTypeIfNecessary(preset.OutputExtension);
+
             PresetNode presetNode = new PresetNode(preset, parent);
             parent.Children.Add(presetNode);
 

@@ -16,8 +16,12 @@
                      Final: the result can't usefully be converted further (a pdf that only contains a picture has no text).
                      CopyInput: the program works on a copy of the input with a simple name ({inputname}), in its working folder.
                      Category: where the settings window shows the formats that are not in the first categories of the list already.
-                     Engine: Command (default), Dedicated (File Converter's own jobs), ImageMagick, Assimp or Copy.
+                     UnicodePaths: the program accepts any character in the paths, so the input keeps its name.
+                     Merge: run the recipe once for all the files of the previous step, which are copied in {work}\content.
+                     Engine: Command (default), Dedicated (File Converter's own jobs), ImageMagick, Assimp, Copy, or one of the
+                             small conversions of File Converter (see RecipeEngine).
     <From> <To>      The extensions, with the name that the program gives to the format when it is different (extension=name).
+                     From can be * for any file, even if its extension is unknown.
     <Command>        Program is relative to the Tools folder. The commands of a recipe run one after the other, in {work}.
                      {input} {inputname} {inputdirectory}   the file to convert
                      {output} {outputname} {name}           the converted file. All the files of {work} with the output extension
@@ -33,7 +37,7 @@
         jpeg=jpg jpe=jpg jfif=jpg tif=tiff htm=html xhtml=html markdown=md mkd=md mdown=md yml=yaml ndjson=jsonl latex=tex
         mpeg=mpg aif=aiff aifc=aiff mts=m2ts 264=h264 265=h265 hevc=h265 asciidoc=adoc docbook=dbk mediawiki=wiki djv=djvu
     </Aliases>
-    <Intermediates>wav png pdf txt html docx odt epub md csv json srt svg mp4 xlsx bmp</Intermediates>
+    <Intermediates>wav png pdf txt html docx odt epub md csv json srt svg mp4 xlsx bmp pptx stl</Intermediates>
 
     <!-- Audio and video. -->
     <Recipe Name="FFmpeg" Engine="Dedicated" Category="Video" Cost="1">
@@ -356,6 +360,15 @@
         <To>txt</To>
     </Recipe>
 
+    <Recipe Name="Text table" Engine="Table" Cost="25">
+        <From>txt</From>
+        <To>csv</To>
+    </Recipe>
+    <Recipe Name="Text subtitles" Engine="Subtitles" Cost="15">
+        <From>txt</From>
+        <To>srt</To>
+    </Recipe>
+
     <!-- 3D models. gltf and obj need side files next to them, glb does not. -->
     <Recipe Name="Assimp" Engine="Assimp" Category="3D model" Cost="1">
         <From>
@@ -365,11 +378,55 @@
         <To>3ds 3mf dae=collada fbx glb=glb2 obj=objnomtl ply=plyb stl=stlb stp x</To>
     </Recipe>
 
+    <Recipe Name="3D picture" Engine="ModelPicture" Cost="15">
+        <From>
+            3ds 3mf ac ac3d amf ase ask b3d blend bvh cob csm dae dxf fbx glb gltf hmp ifc iqm irr irrmesh lwo lws lxo m3d md2 md3
+            md5mesh mdl ms3d ndo nff obj off ogex ply pmx q3o q3s scn smd stl stp ter usdz vta x x3d xgl zgl
+        </From>
+        <To>png</To>
+    </Recipe>
+    <Recipe Name="3D dimensions" Engine="ModelText" Cost="10">
+        <From>
+            3ds 3mf ac ac3d amf ase ask b3d blend bvh cob csm dae dxf fbx glb gltf hmp ifc iqm irr irrmesh lwo lws lxo m3d md2 md3
+            md5mesh mdl ms3d ndo nff obj off ogex ply pmx q3o q3s scn smd stl stp ter usdz vta x x3d xgl zgl
+        </From>
+        <To>txt</To>
+    </Recipe>
+    <Recipe Name="Relief" Engine="Relief" Cost="30">
+        <From>png</From>
+        <To>stl</To>
+    </Recipe>
+
     <!-- Archives. -->
     <Recipe Name="7-Zip" Category="Archive" Cost="5">
         <From>7z apk arj cab cb7 cbr cbz chm cpio deb dmg ear img iso jar lha lzh msi rar rpm squashfs tar vhd vhdx war wim xar zip</From>
         <To>7z cb7=7z cbz=zip tar wim zip</To>
         <Command Program="7zip\7z.exe">x "{input}" "-o{work}\content" -y</Command>
         <Command Program="7zip\7z.exe">a -t{to} "{output}" "{work}\content\*"</Command>
+    </Recipe>
+    <Recipe Name="7-Zip" Cost="5" Merge="true">
+        <From>bmp gif jpg png webp</From>
+        <To>cb7=7z cbz=zip</To>
+        <Command Program="7zip\7z.exe">a -t{to} "{output}" "{work}\content\*"</Command>
+    </Recipe>
+    <!-- Costs more than any conversion between archives, which keep their content instead of packing the archive itself. -->
+    <Recipe Name="7-Zip" Cost="50" UnicodePaths="true">
+        <From>*</From>
+        <To>7z tar wim zip</To>
+        <Command Program="7zip\7z.exe">a -t{to} "{output}" "{input}"</Command>
+    </Recipe>
+
+    <!-- The last resort, for the files that no program understands: their cost keeps them after any other route. -->
+    <Recipe Name="Raw data as sound" Engine="RawSound" Cost="1000">
+        <From>*</From>
+        <To>wav</To>
+    </Recipe>
+    <Recipe Name="Raw data as picture" Engine="RawPicture" Cost="1000">
+        <From>*</From>
+        <To>png</To>
+    </Recipe>
+    <Recipe Name="Raw data as text" Engine="RawText" Cost="1000">
+        <From>*</From>
+        <To>txt</To>
     </Recipe>
 </Recipes>

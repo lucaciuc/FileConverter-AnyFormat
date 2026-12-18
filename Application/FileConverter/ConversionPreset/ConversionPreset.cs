@@ -29,6 +29,7 @@ namespace FileConverter
         private ConversionSettings settings = new ConversionSettings();
         private string outputFileNameTemplate;
         private string otherOutputExtension = string.Empty;
+        private string savedReachableInputTypes;
 
         public ConversionPreset()
         {
@@ -216,19 +217,20 @@ namespace FileConverter
         }
 
         /// <summary>
-        /// Gets or sets every extension that the preset can convert, if it is for all of them. The explorer extension needs the list
-        /// because it does not know the recipes.
+        /// Gets or sets every extension that the preset can convert, if it is for all of them (see
+        /// <see cref="FormatCatalog.GetReachableInputTypes"/>). The explorer extension needs the list because it does not know the recipes.
         /// </summary>
         [XmlElement]
         public string ReachableInputTypes
         {
-            get => this.IsForAllInputTypes ? string.Join(" ", FormatCatalog.GetInputExtensions(this.OutputExtension)) : null;
+            get => this.IsForAllInputTypes ? FormatCatalog.GetReachableInputTypes(this.OutputExtension) : null;
 
-            set
-            {
-                // Always computed.
-            }
+            // Always computed. The saved value only tells whether the recipes changed since.
+            set => this.savedReachableInputTypes = value;
         }
+
+        [XmlIgnore]
+        public bool AreSavedInputTypesOutdated => this.savedReachableInputTypes != this.ReachableInputTypes;
 
         [XmlElement]
         public InputPostConversionAction InputPostConversionAction

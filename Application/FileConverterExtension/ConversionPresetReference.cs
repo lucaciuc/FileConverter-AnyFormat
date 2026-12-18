@@ -9,6 +9,8 @@ namespace FileConverterExtension
     [XmlType("ConversionPreset")]
     public class PresetReference
     {
+        private const string AllInputTypes = "*";
+
         private string fullName;
         private HashSet<string> reachableInputTypes;
 
@@ -45,7 +47,7 @@ namespace FileConverterExtension
         }
 
         /// <summary>
-        /// Gets or sets every extension that can be converted, when the preset is for all of them (see ConversionPreset.ReachableInputTypes).
+        /// Gets or sets every extension that can be converted, when the preset is for all of them (see FormatCatalog.GetReachableInputTypes).
         /// </summary>
         [XmlElement]
         public string ReachableInputTypes
@@ -68,14 +70,36 @@ namespace FileConverterExtension
             private set;
         }
 
-        public bool IsCompatibleWith(string extension)
+        /// <summary>
+        /// Check whether the preset can convert a file, with a real conversion or from its raw data.
+        /// </summary>
+        /// <param name="extension">The extension of the file.</param>
+        /// <returns>Returns true if the preset can convert the file.</returns>
+        public bool IsCompatibleWith(string extension) => this.HasConversionFrom(extension) || (this.Contains(AllInputTypes) && !this.IsExcluded(extension));
+
+        /// <summary>
+        /// Check whether there is a real conversion from a format to the output format of the preset.
+        /// </summary>
+        /// <param name="extension">The extension of the file.</param>
+        /// <returns>Returns true if there is one.</returns>
+        public bool HasConversionFrom(string extension)
+        {
+            return this.Contains(extension) || this.GetReachableInputTypes().Contains(extension) ||
+                (this.GetReachableInputTypes().Contains(AllInputTypes) && !this.IsExcluded(extension));
+        }
+
+        private bool Contains(string inputType) => this.InputTypes != null && System.Array.IndexOf(this.InputTypes, inputType) >= 0;
+
+        private bool IsExcluded(string extension) => this.GetReachableInputTypes().Contains("-" + extension);
+
+        private HashSet<string> GetReachableInputTypes()
         {
             if (this.reachableInputTypes == null)
             {
                 this.reachableInputTypes = new HashSet<string>(this.ReachableInputTypes?.Split(' ') ?? new string[0]);
             }
 
-            return (this.InputTypes != null && System.Array.IndexOf(this.InputTypes, extension) >= 0) || this.reachableInputTypes.Contains(extension);
+            return this.reachableInputTypes;
         }
     }
 }

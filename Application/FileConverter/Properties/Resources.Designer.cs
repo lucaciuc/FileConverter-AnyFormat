@@ -1535,7 +1535,34 @@ namespace FileConverter.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Offer this preset for every file that can be converted to the output format..
+        ///   Looks up a localized string similar to other files.
+        /// </summary>
+        public static string OtherFiles {
+            get {
+                return ResourceManager.GetString("OtherFiles", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file is empty..
+        /// </summary>
+        public static string ErrorEmptyInputFile {
+            get {
+                return ResourceManager.GetString("ErrorEmptyInputFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Renamed copy (not converted).
+        /// </summary>
+        public static string StringRenamedcopyName {
+            get {
+                return ResourceManager.GetString("StringRenamedcopyName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Offer this preset for every file. The files that have no conversion to the output format are converted from their raw data: the result is a valid file, but it has no meaning..
         /// </summary>
         public static string AllInputFormatsTooltip {
             get {

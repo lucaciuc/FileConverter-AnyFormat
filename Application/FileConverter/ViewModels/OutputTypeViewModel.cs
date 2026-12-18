@@ -10,7 +10,7 @@ namespace FileConverter.ViewModels
         {
             this.Extension = extension;
             this.Name = char.ToUpperInvariant(extension[0]) + extension.Substring(1);
-            this.Category = FormatCatalog.GetCategory(extension);
+            this.Category = FormatCatalog.IsOutputFormatKnown(extension) ? FormatCatalog.GetCategory(extension) : FormatCatalog.RenamedCopyCategory;
         }
 
         public string Extension

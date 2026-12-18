@@ -52,6 +52,16 @@ namespace FileConverter.ConversionEngine
             set;
         }
 
+        /// <summary>
+        /// Gets the extensions of the files that the recipes can create, without the aliases.
+        /// </summary>
+        [XmlIgnore]
+        public HashSet<string> OutputExtensions
+        {
+            get;
+            private set;
+        }
+
         [XmlIgnore]
         public HashSet<string> Intermediates
         {
@@ -87,6 +97,8 @@ namespace FileConverter.ConversionEngine
             {
                 recipe.Initialize(this.GetCanonicalExtension);
             }
+
+            this.OutputExtensions = new HashSet<string>(this.Recipes.SelectMany(recipe => recipe.To.Keys));
         }
 
         public string GetCanonicalExtension(string extension)
@@ -95,14 +107,36 @@ namespace FileConverter.ConversionEngine
         }
 
         /// <summary>
-        /// Find every extension from which there is a route to an output format, whether the programs are available or not.
+        /// Check whether the recipes can create a format. Otherwise the files are only renamed.
+        /// </summary>
+        /// <param name="extension">The extension of the format.</param>
+        /// <returns>Returns true if the recipes know the format.</returns>
+        public bool IsOutputFormatKnown(string extension) => this.OutputExtensions.Contains(this.GetCanonicalExtension(extension));
+
+        /// <summary>
+        /// Check whether any file can be converted to an output format without using its raw data.
+        /// </summary>
+        /// <param name="outputExtension">The extension of the converted files.</param>
+        /// <returns>Returns true if any file can be converted.</returns>
+        public bool CanConvertAnyFile(string outputExtension)
+        {
+            string target = this.GetCanonicalExtension(outputExtension);
+            return !this.IsOutputFormatKnown(target) || this.Recipes.Any(recipe => recipe.AcceptsAnyFile && !recipe.IsRaw && recipe.To.ContainsKey(target));
+        }
+
+        /// <summary>
+        /// Find every known extension from which there is a route to an output format, whether the programs are available or not.
+        /// The routes that use the raw data of the files don't count.
         /// </summary>
         /// <param name="outputExtension">The extension of the converted files.</param>
         /// <returns>The extensions, including the aliases.</returns>
         public HashSet<string> GetInputExtensions(string outputExtension)
         {
             string target = this.GetCanonicalExtension(outputExtension);
-            HashSet<string> result = new HashSet<string>(this.Recipes.Where(recipe => recipe.To.ContainsKey(target)).SelectMany(recipe => recipe.From.Keys));
+            bool canConvertAnyFile = this.CanConvertAnyFile(target);
+            HashSet<string> result = new HashSet<string>(this.Recipes
+                .Where(recipe => canConvertAnyFile || recipe.To.ContainsKey(target))
+                .SelectMany(recipe => recipe.From.Keys));
 
             // Walk the routes backward from the output format.
             Queue<string> formatsToVisit = new Queue<string>(result.Where(this.Intermediates.Contains));
@@ -118,8 +152,9 @@ namespace FileConverter.ConversionEngine
                 }
             }
 
-            result.Remove(target);
+            result.Add(target);
             result.UnionWith(this.canonicalExtensions.Where(alias => result.Contains(alias.Value)).Select(alias => alias.Key).ToList());
+            result.Remove(outputExtension);
             return result;
         }
 

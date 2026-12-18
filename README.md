@@ -55,6 +55,8 @@ To add or update a program, edit `Tools.xml` with an empty `Sha256` and run the 
 
 When File Converter has no dedicated job for a conversion, it chains the bundled programs. `Application/FileConverter/ConversionEngine/Recipes.xml` describes what each program can convert and its command line; the route finder looks for the cheapest chain between two formats. Adding a conversion only takes a new recipe in that file.
 
+When no program understands the input file, its raw data is converted as a last resort: the bytes become sound (10 minutes at most), pixels (2048 x 2048 at most) or text (the file's own text if it contains some, otherwise the value of the first 256 KB). The result is a valid file, but it has no meaning; the Explorer menu marks these presets with "(raw data)". An output extension that is not a known format (`.dat` for example) makes a renamed copy of the file.
+
 The settings are in `%LOCALAPPDATA%\FileConverter.AnyFormat`. The first time, they are copied from the ones of the original File Converter, which keeps its own.
 
 ```
