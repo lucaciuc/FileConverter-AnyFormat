@@ -113,6 +113,7 @@
     </Compile>
     <Compile Include="ConversionEngine\AssimpLibrary.cs" />
     <Compile Include="ConversionEngine\ConversionRoute.cs" />
+    <Compile Include="ConversionEngine\FormatCatalog.cs" />
     <Compile Include="ConversionEngine\Recipe.cs" />
     <Compile Include="ConversionEngine\RecipeBook.cs" />
     <Compile Include="ConversionEngine\RecipeRunner.cs" />

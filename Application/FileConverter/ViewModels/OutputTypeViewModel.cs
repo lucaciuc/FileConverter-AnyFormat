@@ -2,18 +2,25 @@
 
 namespace FileConverter.ViewModels
 {
+    using FileConverter.ConversionEngine;
+
     public class OutputTypeViewModel 
     {
-        public OutputTypeViewModel(OutputType type)
+        public OutputTypeViewModel(string extension)
         {
-            this.Type = type;
-            this.Category = Helpers.GetExtensionCategory(type.ToString().ToLowerInvariant());
+            this.Extension = extension;
+            this.Name = char.ToUpperInvariant(extension[0]) + extension.Substring(1);
+            this.Category = FormatCatalog.GetCategory(extension);
         }
 
-        public OutputType Type
+        public string Extension
         {
             get;
-            private set;
+        }
+
+        public string Name
+        {
+            get;
         }
 
         public string Category
@@ -26,12 +33,12 @@ namespace FileConverter.ViewModels
         {
             OutputTypeViewModel outputTypeViewModel = other as OutputTypeViewModel;
 
-            return outputTypeViewModel?.Type == this.Type;
+            return outputTypeViewModel?.Extension == this.Extension;
         }
 
         public override int GetHashCode()
         {
-            return this.Type.GetHashCode();
+            return this.Extension.GetHashCode();
         }
     }
 }

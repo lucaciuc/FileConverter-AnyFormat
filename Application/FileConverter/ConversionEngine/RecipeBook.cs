@@ -3,6 +3,7 @@
 namespace FileConverter.ConversionEngine
 {
     using System;
+    using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
@@ -19,6 +20,8 @@ namespace FileConverter.ConversionEngine
         private static readonly char[] Separators = { ' ', '\r', '\n', '\t' };
 
         private readonly Dictionary<string, string> canonicalExtensions = new Dictionary<string, string>();
+        private readonly ConcurrentDictionary<Recipe, bool> recipeAvailability = new ConcurrentDictionary<Recipe, bool>();
+        private readonly ConcurrentDictionary<ConversionJob_Office.ApplicationName, bool> officeAvailability = new ConcurrentDictionary<ConversionJob_Office.ApplicationName, bool>();
 
         public static string ToolsDirectory => Path.Combine(RecipeBook.ApplicationDirectory, "Tools");
 
@@ -56,6 +59,12 @@ namespace FileConverter.ConversionEngine
             private set;
         }
 
+        /// <summary>
+        /// Gets the extensions that are another name of the same format, and the main extension of this format.
+        /// </summary>
+        [XmlIgnore]
+        public IReadOnlyDictionary<string, string> Aliases => this.canonicalExtensions;
+
         private static string ApplicationDirectory => Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
 
         public static RecipeBook Load()
@@ -86,6 +95,35 @@ namespace FileConverter.ConversionEngine
         }
 
         /// <summary>
+        /// Find every extension from which there is a route to an output format, whether the programs are available or not.
+        /// </summary>
+        /// <param name="outputExtension">The extension of the converted files.</param>
+        /// <returns>The extensions, including the aliases.</returns>
+        public HashSet<string> GetInputExtensions(string outputExtension)
+        {
+            string target = this.GetCanonicalExtension(outputExtension);
+            HashSet<string> result = new HashSet<string>(this.Recipes.Where(recipe => recipe.To.ContainsKey(target)).SelectMany(recipe => recipe.From.Keys));
+
+            // Walk the routes backward from the output format.
+            Queue<string> formatsToVisit = new Queue<string>(result.Where(this.Intermediates.Contains));
+            while (formatsToVisit.Count > 0)
+            {
+                string format = formatsToVisit.Dequeue();
+                foreach (string extension in this.Recipes.Where(recipe => !recipe.Final && recipe.To.ContainsKey(format)).SelectMany(recipe => recipe.From.Keys))
+                {
+                    if (result.Add(extension) && this.Intermediates.Contains(extension))
+                    {
+                        formatsToVisit.Enqueue(extension);
+                    }
+                }
+            }
+
+            result.Remove(target);
+            result.UnionWith(this.canonicalExtensions.Where(alias => result.Contains(alias.Value)).Select(alias => alias.Key).ToList());
+            return result;
+        }
+
+        /// <summary>
         /// Check whether the programs that a recipe needs are available on this computer.
         /// </summary>
         /// <param name="recipe">The recipe.</param>
@@ -96,10 +134,13 @@ namespace FileConverter.ConversionEngine
             if (recipe.Engine == RecipeEngine.Dedicated)
             {
                 ConversionJob_Office.ApplicationName application = Helpers.GetOfficeApplicationCompatibleWithExtension(inputExtension);
-                return application == ConversionJob_Office.ApplicationName.None || Helpers.IsMicrosoftOfficeApplicationAvailable(application);
+                return application == ConversionJob_Office.ApplicationName.None ||
+                    this.officeAvailability.GetOrAdd(application, Helpers.IsMicrosoftOfficeApplicationAvailable);
             }
 
-            return recipe.Commands == null || recipe.Commands.All(command => File.Exists(Path.Combine(RecipeBook.ToolsDirectory, command.Program)));
+            return this.recipeAvailability.GetOrAdd(
+                recipe,
+                key => key.Commands == null || key.Commands.All(command => File.Exists(Path.Combine(RecipeBook.ToolsDirectory, command.Program))));
         }
     }
 }

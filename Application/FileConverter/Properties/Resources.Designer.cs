@@ -1524,5 +1524,41 @@ namespace FileConverter.Properties {
                 return ResourceManager.GetString("ZeroDegreesRotationTooltip", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Every compatible format.
+        /// </summary>
+        public static string AllInputFormats {
+            get {
+                return ResourceManager.GetString("AllInputFormats", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Offer this preset for every file that can be converted to the output format..
+        /// </summary>
+        public static string AllInputFormatsTooltip {
+            get {
+                return ResourceManager.GetString("AllInputFormatsTooltip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How the files are converted.
+        /// </summary>
+        public static string ConversionSteps {
+            get {
+                return ResourceManager.GetString("ConversionSteps", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Search a format (epub, psd, stl...).
+        /// </summary>
+        public static string SearchOutputFormat {
+            get {
+                return ResourceManager.GetString("SearchOutputFormat", resourceCulture);
+            }
+        }
     }
 }

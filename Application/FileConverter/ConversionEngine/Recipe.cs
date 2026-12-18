@@ -61,6 +61,16 @@ namespace FileConverter.ConversionEngine
         }
 
         /// <summary>
+        /// Gets or sets the category in which the settings window shows the formats of the recipe.
+        /// </summary>
+        [XmlAttribute]
+        public string Category
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
         /// Gets or sets a value indicating whether a route must end with this recipe, because its result can't usefully be converted
         /// further (a pdf that only contains a picture has no text for example).
         /// </summary>

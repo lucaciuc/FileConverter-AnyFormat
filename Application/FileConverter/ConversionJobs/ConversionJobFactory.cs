@@ -88,7 +88,7 @@ namespace FileConverter.ConversionJobs
             return new ConversionJob_FFMPEG(conversionPreset, inputFilePath);
         }
 
-        private static bool HasDedicatedJob(OutputType outputType, string inputFileExtension)
+        public static bool HasDedicatedJob(OutputType outputType, string inputFileExtension)
         {
             string category = Helpers.GetExtensionCategory(inputFileExtension);
             if (category == Helpers.InputCategoryNames.Misc || !Helpers.IsOutputTypeCompatibleWithCategory(outputType, category))

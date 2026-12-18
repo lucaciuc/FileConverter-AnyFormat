@@ -6,10 +6,11 @@ namespace FileConverterExtension
     using System.Diagnostics;
     using System.Drawing;
     using System.IO;
-    using System.Linq;
     using System.Runtime.InteropServices;
     using System.Text;
     using System.Windows.Forms;
+
+    using Microsoft.Win32;
 
     using SharpShell.Attributes;
     using SharpShell.SharpContextMenu;
@@ -17,7 +18,7 @@ namespace FileConverterExtension
     /// <summary>
     /// File converter context menu extension class.
     /// </summary>
-    [ComVisible(true), Guid("AF9B72B5-F4E4-44B0-A3D9-B55B748EFE90")]
+    [ComVisible(true), Guid("FFB4211D-8736-49EF-8EA3-4333FA9FCA02")]
     [COMServerAssociation(AssociationType.AllFiles)]
     public class FileConverterExtension : SharpContextMenu
     {
@@ -46,7 +47,7 @@ namespace FileConverterExtension
         {
             get
             {
-                string displayPresetIcons = PathHelpers.FileConverterRegistryKey.GetValue("DisplayPresetIcons") as string;
+                string displayPresetIcons = Registry.GetValue(@"HKEY_CURRENT_USER\Software\FileConverter", "DisplayPresetIcons", null) as string;
                 if (displayPresetIcons == null)
                 {
                     return false;
@@ -80,7 +81,7 @@ namespace FileConverterExtension
             {
                 foreach (PresetReference presetReference in presets)
                 {
-                    if (presetReference.InputTypes.Contains(extension))
+                    if (presetReference.IsCompatibleWith(extension))
                     {
                         return true;
                     }
@@ -100,7 +101,7 @@ namespace FileConverterExtension
 
             ToolStripMenuItem fileConverterItem = new ToolStripMenuItem
             {
-                Text = "File Converter",
+                Text = "File Converter (any format)",
                 Image = new Icon(new MemoryStream(Properties.Resources.ApplicationIcon), SystemInformation.SmallIconSize).ToBitmap(),
             };
 
@@ -215,7 +216,7 @@ namespace FileConverterExtension
             {
                 foreach (PresetReference presetReference in presets)
                 {
-                    if (!presetReference.InputTypes.Contains(extension))
+                    if (!presetReference.IsCompatibleWith(extension))
                     {
                         continue;
                     }

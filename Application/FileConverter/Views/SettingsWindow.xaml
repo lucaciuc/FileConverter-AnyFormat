@@ -28,6 +28,7 @@
 
             <generic:IcoFileSizeSelectorConverter x:Key="IcoFileSizeSelector" />
             <generic:EqualsConverter x:Key="EqualsConverter"/>
+            <generic:BoolInverterConverter x:Key="BoolInverter"/>
 
             <DataTemplate x:Key="NoPresetSelectedTemplate" DataType="{x:Type viewModels:SettingsViewModel}">
                 <Label HorizontalAlignment="Center" VerticalAlignment="Center" Height="auto" FontSize="20" Content="{x:Static project:Resources.NoPresetSelected}"/>
@@ -75,10 +76,48 @@
                         </DockPanel>
 
                         <GroupBox Header="{x:Static project:Resources.OutputFormat}" Grid.Row="1" Grid.Column="0" Margin="5">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel>
+                                <Grid Margin="5,5,5,0">
+                                    <TextBox x:Name="OutputFormatSearchBox" Height="25" VerticalContentAlignment="Center"
+                                             AutomationProperties.Name="{x:Static project:Resources.SearchOutputFormat}"
+                                             Text="{Binding OutputFormatSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                                        <TextBox.InputBindings>
+                                            <KeyBinding Key="Enter" Command="{Binding PickFirstOutputFormatCommand}"/>
+                                        </TextBox.InputBindings>
+                                    </TextBox>
+                                    <TextBlock Text="{x:Static project:Resources.SearchOutputFormat}" Margin="8,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                               Foreground="{DynamicResource LighterForegroundBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding OutputFormatSearch}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Popup PlacementTarget="{Binding ElementName=OutputFormatSearchBox}" Placement="Bottom" StaysOpen="False"
+                                           IsOpen="{Binding IsSearchingOutputFormat, Mode=TwoWay}"
+                                           Width="{Binding ActualWidth, ElementName=OutputFormatSearchBox}">
+                                        <ListBox x:Name="FoundOutputFormatsListBox" MaxHeight="260" ItemsSource="{Binding FoundOutputFormats}" SelectedItem="{Binding PickedOutputFormat, Mode=TwoWay}">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type viewModels:OutputTypeViewModel}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Name}" MinWidth="80" FontWeight="DemiBold"/>
+                                                        <TextBlock Text="{Binding Category, Converter={StaticResource ObjectToLocalizedString}}" Foreground="{DynamicResource LighterForegroundBrush}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </Popup>
+                                </Grid>
+
                                 <ComboBox Margin="5" Height="29" VerticalAlignment="Top" 
                                           ItemsSource="{Binding OutputTypes}"
-                                          SelectedItem="{Binding SelectedPreset.Preset.OutputType, Converter={StaticResource OutputTypeEnumToViewModel}, Mode=TwoWay}">
+                                          SelectedItem="{Binding SelectedPreset.Preset.OutputExtension, Converter={StaticResource OutputTypeEnumToViewModel}, Mode=TwoWay}">
                                     <ComboBox.GroupStyle>
                                         <GroupStyle>
                                             <GroupStyle.HeaderTemplate>
@@ -91,7 +130,7 @@
                                     </ComboBox.GroupStyle>
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate DataType="{x:Type viewModels:OutputTypeViewModel}">
-                                            <TextBlock Text="{Binding Type}" Padding="10,2,2,2"/>
+                                            <TextBlock Text="{Binding Name}" Padding="10,2,2,2"/>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
@@ -99,6 +138,22 @@
                                 <ContentControl Content="{Binding SelectedPreset.Preset}"
                                                 Style="{StaticResource ConversionSettingsSelectorStyle}">
                                 </ContentControl>
+
+                                <StackPanel>
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ConversionSteps}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <Label Content="{x:Static project:Resources.ConversionSteps}" FontWeight="Bold"/>
+                                    <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto" Margin="5,0,5,5">
+                                        <TextBlock Text="{Binding ConversionSteps}" TextWrapping="Wrap" Margin="5,0"/>
+                                    </ScrollViewer>
+                                </StackPanel>
 
                                 <Separator/>
 
@@ -125,7 +180,7 @@
                                         <TextBlock.Text>
                                             <MultiBinding Converter="{StaticResource FileNameConverter}">
                                                 <Binding Source="{x:Static project:Resources.OutputFileNameTemplateSample}"/>
-                                                <Binding Path="SelectedPreset.Preset.OutputType" Mode="OneWay"/>
+                                                <Binding Path="SelectedPreset.Preset.OutputExtension" Mode="OneWay"/>
                                                 <Binding Path="SelectedPreset.Preset.OutputFileNameTemplate" Mode="OneWay"/>
                                             </MultiBinding>
                                         </TextBlock.Text>
@@ -136,6 +191,7 @@
                                 </Grid>
 
                             </StackPanel>
+                            </ScrollViewer>
                         </GroupBox>
 
                         <GroupBox Grid.Row="1" Grid.Column="1" Header="{x:Static project:Resources.InputFormats}" Margin="5">
@@ -144,36 +200,42 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                     <RowDefinition Height="25"/>
                                     <RowDefinition Height="25"/>
                                     <RowDefinition Height="22"/>
                                 </Grid.RowDefinitions>
 
-                                <TreeView x:Name="InputTypesTreeView" ItemsSource="{Binding InputCategories}" >
+                                <CheckBox Margin="2,0,2,6" IsChecked="{Binding SelectedPreset.Preset.IsForAllInputTypes, Mode=TwoWay}" ToolTip="{x:Static project:Resources.AllInputFormatsTooltip}">
+                                    <TextBlock Text="{x:Static project:Resources.AllInputFormats}" TextWrapping="Wrap"/>
+                                </CheckBox>
+
+                                <TreeView x:Name="InputTypesTreeView" Grid.Row="1" ItemsSource="{Binding InputCategories}"
+                                          VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
                                     <TreeView.Resources>
                                         <HierarchicalDataTemplate DataType="{x:Type viewModels:InputExtensionCategory}" ItemsSource="{Binding InputExtensions}">
                                             <CheckBox Height="20" VerticalAlignment="Top" Margin="2" IsThreeState="True"
-                                              Content="{Binding Name, Converter={StaticResource ObjectToLocalizedString}}"
+                                              Content="{Binding Name, Converter={StaticResource ObjectToLocalizedString}}" IsEnabled="{Binding DataContext.SelectedPreset.Preset.IsForAllInputTypes, RelativeSource={RelativeSource AncestorType=TreeView}, Converter={StaticResource BoolInverter}}"
                                               IsChecked="{Binding IsChecked, Mode=TwoWay}">
                                             </CheckBox>
                                         </HierarchicalDataTemplate>
                                         <DataTemplate DataType="{x:Type viewModels:InputExtension}">
                                             <CheckBox Height="20" VerticalAlignment="Top" Margin="2"
-                                              Content="{Binding Name}" Foreground="{Binding ForegroundBrush}" ToolTip="{Binding ToolTip}"
+                                              Content="{Binding Name}" IsEnabled="{Binding DataContext.SelectedPreset.Preset.IsForAllInputTypes, RelativeSource={RelativeSource AncestorType=TreeView}, Converter={StaticResource BoolInverter}}"
                                               IsChecked="{Binding IsChecked, Mode=TwoWay}">
                                             </CheckBox>
                                         </DataTemplate>
                                     </TreeView.Resources>
                                     <TreeView.ItemContainerStyle>
                                         <Style TargetType="TreeViewItem">
-                                            <Setter Property="IsExpanded" Value="True"/>
+                                            <Setter Property="IsExpanded" Value="{Binding IsExpanded, FallbackValue=False}"/>
                                         </Style>
                                     </TreeView.ItemContainerStyle>
                                 </TreeView>
 
-                                <Label Grid.Row="1" Content="{x:Static project:Resources.ActionWhenConversionSucceedTitle}" ToolTip="{x:Static project:Resources.ActionWhenConversionSucceedDescription}" />
-                                <ComboBox Grid.Row="2" ItemsSource="{Binding InputPostConversionActions, Mode=OneTime}"
+                                <Label Grid.Row="2" Content="{x:Static project:Resources.ActionWhenConversionSucceedTitle}" ToolTip="{x:Static project:Resources.ActionWhenConversionSucceedDescription}" />
+                                <ComboBox Grid.Row="3" ItemsSource="{Binding InputPostConversionActions, Mode=OneTime}"
                                               SelectedItem="{Binding SelectedPreset.Preset.InputPostConversionAction, Mode=TwoWay}">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate>
@@ -182,7 +244,7 @@
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
 
-                                <TextBlock Grid.Row="3" Margin="0,5,0,0">
+                                <TextBlock Grid.Row="4" Margin="0,5,0,0">
                                         <Hyperlink CommandParameter="https://github.com/Tichau/FileConverter/wiki/Input-file-post-conversion-actions" Command="{Binding OpenUrlCommand, Mode=OneWay}"><x:Static Member="project:Resources.Help" /></Hyperlink>
                                 </TextBlock>
                             </Grid>

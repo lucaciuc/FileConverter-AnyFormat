@@ -2,6 +2,7 @@
 
 namespace FileConverterExtension
 {
+    using System.Collections.Generic;
     using System.Xml.Serialization;
 
     [XmlRoot("ConversionPreset")]
@@ -9,6 +10,7 @@ namespace FileConverterExtension
     public class PresetReference
     {
         private string fullName;
+        private HashSet<string> reachableInputTypes;
 
         private PresetReference()
         {
@@ -42,6 +44,16 @@ namespace FileConverterExtension
             set;
         }
 
+        /// <summary>
+        /// Gets or sets every extension that can be converted, when the preset is for all of them (see ConversionPreset.ReachableInputTypes).
+        /// </summary>
+        [XmlElement]
+        public string ReachableInputTypes
+        {
+            get;
+            set;
+        }
+
         [XmlIgnore]
         public string Name
         {
@@ -54,6 +66,16 @@ namespace FileConverterExtension
         {
             get;
             private set;
+        }
+
+        public bool IsCompatibleWith(string extension)
+        {
+            if (this.reachableInputTypes == null)
+            {
+                this.reachableInputTypes = new HashSet<string>(this.ReachableInputTypes?.Split(' ') ?? new string[0]);
+            }
+
+            return (this.InputTypes != null && System.Array.IndexOf(this.InputTypes, extension) >= 0) || this.reachableInputTypes.Contains(extension);
         }
     }
 }

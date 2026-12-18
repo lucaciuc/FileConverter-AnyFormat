@@ -9,12 +9,18 @@ namespace FileConverter
     
     using CommunityToolkit.Mvvm.ComponentModel;
 
+    using FileConverter.ConversionEngine;
     using FileConverter.Controls;
 
     [XmlRoot]
     [XmlType]
     public class ConversionPreset : ObservableObject, IXmlSerializable
     {
+        /// <summary>
+        /// The input type of the presets that are for every format that can be converted to their output format.
+        /// </summary>
+        public const string AllInputTypes = "*";
+
         private string shortName;
 
         private OutputType outputType;
@@ -132,15 +138,32 @@ namespace FileConverter
                 this.outputType = value;
                 this.InitializeDefaultSettings(this.outputType);
                 this.OnPropertyChanged();
+                this.OnPropertyChanged(nameof(this.OutputExtension));
                 this.CoerceInputTypes();
             }
         }
 
         /// <summary>
-        /// Gets the extension of the output files, in lower case and without the dot.
+        /// Gets or sets the extension of the output files, in lower case and without the dot. Setting it changes the output type.
         /// </summary>
         [XmlIgnore]
-        public string OutputExtension => this.OutputType == OutputType.Other ? this.otherOutputExtension : this.OutputType.ToString().ToLowerInvariant();
+        public string OutputExtension
+        {
+            get => this.OutputType == OutputType.Other ? this.otherOutputExtension : this.OutputType.ToString().ToLowerInvariant();
+
+            set
+            {
+                this.otherOutputExtension = value;
+                this.OutputType = FormatCatalog.GetOutputType(value);
+            }
+        }
+
+        [XmlAttribute("OutputExtension")]
+        public string SerializableOutputExtension
+        {
+            get => this.OutputType == OutputType.Other ? this.otherOutputExtension : null;
+            set => this.otherOutputExtension = value;
+        }
 
         [XmlAttribute]
         public bool IsDefaultSettings
@@ -166,6 +189,44 @@ namespace FileConverter
                 }
                 
                 this.OnPropertyChanged();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the preset is for every format that can be converted to its output format.
+        /// </summary>
+        [XmlIgnore]
+        public bool IsForAllInputTypes
+        {
+            get => this.inputTypes != null && this.inputTypes.Contains(ConversionPreset.AllInputTypes);
+
+            set
+            {
+                if (value)
+                {
+                    this.AddInputType(ConversionPreset.AllInputTypes);
+                }
+                else
+                {
+                    this.RemoveInputType(ConversionPreset.AllInputTypes);
+                }
+
+                this.OnPropertyChanged();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets every extension that the preset can convert, if it is for all of them. The explorer extension needs the list
+        /// because it does not know the recipes.
+        /// </summary>
+        [XmlElement]
+        public string ReachableInputTypes
+        {
+            get => this.IsForAllInputTypes ? string.Join(" ", FormatCatalog.GetInputExtensions(this.OutputExtension)) : null;
+
+            set
+            {
+                // Always computed.
             }
         }
 
@@ -289,16 +350,7 @@ namespace FileConverter
         {
             outputExtension = outputExtension.TrimStart('.').ToLowerInvariant();
 
-            OutputType outputType = OutputType.Other;
-            foreach (OutputType candidate in Enum.GetValues(typeof(OutputType)))
-            {
-                if (candidate != OutputType.None && candidate != OutputType.Other && candidate.ToString().ToLowerInvariant() == outputExtension)
-                {
-                    outputType = candidate;
-                }
-            }
-
-            return new ConversionPreset($"To {outputExtension}", outputType)
+            return new ConversionPreset($"To {outputExtension}", FormatCatalog.GetOutputType(outputExtension))
             {
                 otherOutputExtension = outputExtension,
             };
@@ -431,8 +483,7 @@ namespace FileConverter
             for (int index = 0; index < this.inputTypes.Count; index++)
             {
                 string inputType = this.inputTypes[index];
-                string inputCategory = Helpers.GetExtensionCategory(inputType);
-                if (!Helpers.IsOutputTypeCompatibleWithCategory(this.OutputType, inputCategory))
+                if (Helpers.GetExtensionCategory(inputType) != Helpers.InputCategoryNames.Misc && !FormatCatalog.CanConvert(inputType, this.OutputExtension))
                 {
                     this.RemoveInputType(inputType);
                     index--;

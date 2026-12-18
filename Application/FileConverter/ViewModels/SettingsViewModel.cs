@@ -19,6 +19,7 @@ namespace FileConverter.ViewModels
     using CommunityToolkit.Mvvm.Input;
 
     using FileConverter.Annotations;
+    using FileConverter.ConversionEngine;
     using FileConverter.Services;
     using FileConverter.Views;
 
@@ -27,7 +28,7 @@ namespace FileConverter.ViewModels
     /// </summary>
     public class SettingsViewModel : ObservableRecipient, IDataErrorInfo
     {
-        private InputExtensionCategory[] inputCategories;
+        private string outputFormatSearch = string.Empty;
         private PresetFolderNode presetsRootFolder;
         private PresetFolderNode selectedFolder;
         private PresetNode selectedPreset;
@@ -71,52 +72,122 @@ namespace FileConverter.ViewModels
             ISettingsService settingsService = Ioc.Default.GetRequiredService<ISettingsService>();
             this.Settings = settingsService.Settings;
 
-            List<OutputTypeViewModel> outputTypeViewModels = new List<OutputTypeViewModel>();
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Ogg));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Mp3));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Aac));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Flac));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Wav));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Mkv));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Mp4));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Ogv));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Webm));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Avi));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Png));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Jpg));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Webp));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Ico));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Gif));
-            outputTypeViewModels.Add(new OutputTypeViewModel(OutputType.Pdf));
+            List<OutputTypeViewModel> outputTypeViewModels = FormatCatalog.GetOutputExtensions().Select(extension => new OutputTypeViewModel(extension)).ToList();
             this.outputTypes = new ListCollectionView(outputTypeViewModels);
             this.outputTypes.GroupDescriptions.Add(new PropertyGroupDescription("Category"));
 
             this.SupportedCultures = Helpers.GetSupportedCultures().ToArray();
 
-            this.InitializeCompatibleInputExtensions();
             this.InitializePresetFolders();
         }
 
+        /// <summary>
+        /// Gets the formats that can be converted to the output format of the selected preset.
+        /// </summary>
         public IEnumerable<InputExtensionCategory> InputCategories
         {
             get
             {
-                if (this.inputCategories == null)
+                List<InputExtensionCategory> categories = new List<InputExtensionCategory>();
+                if (this.SelectedPreset == null)
                 {
-                    yield break;
+                    return categories;
                 }
 
-                for (int index = 0; index < this.inputCategories.Length; index++)
+                foreach (string extension in FormatCatalog.GetInputExtensions(this.SelectedPreset.Preset.OutputExtension))
                 {
-                    InputExtensionCategory category = this.inputCategories[index];
-                    if (this.SelectedPreset == null || Helpers.IsOutputTypeCompatibleWithCategory(this.SelectedPreset.Preset.OutputType, category.Name))
+                    string categoryName = FormatCatalog.GetCategory(extension);
+                    InputExtensionCategory category = categories.Find(match => match.Name == categoryName);
+                    if (category == null)
                     {
-                        yield return category;
+                        category = new InputExtensionCategory(categoryName);
+                        categories.Add(category);
                     }
+
+                    category.AddExtension(extension);
+                }
+
+                foreach (InputExtensionCategory category in categories)
+                {
+                    category.IsExpanded = !this.SelectedPreset.Preset.IsForAllInputTypes && category.IsChecked != false;
+                }
+
+                return categories;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the text typed to find an output format.
+        /// </summary>
+        public string OutputFormatSearch
+        {
+            get => this.outputFormatSearch;
+
+            set
+            {
+                this.outputFormatSearch = value;
+                this.OnPropertyChanged();
+                this.OnPropertyChanged(nameof(this.FoundOutputFormats));
+                this.OnPropertyChanged(nameof(this.IsSearchingOutputFormat));
+            }
+        }
+
+        public bool IsSearchingOutputFormat
+        {
+            get => !string.IsNullOrWhiteSpace(this.OutputFormatSearch);
+
+            set
+            {
+                if (!value)
+                {
+                    this.OutputFormatSearch = string.Empty;
                 }
             }
         }
-        
+
+        public IEnumerable<OutputTypeViewModel> FoundOutputFormats
+        {
+            get
+            {
+                if (!this.IsSearchingOutputFormat)
+                {
+                    return Enumerable.Empty<OutputTypeViewModel>();
+                }
+
+                string search = this.OutputFormatSearch.Trim().TrimStart('.').ToLowerInvariant();
+                return this.OutputTypes.SourceCollection.Cast<OutputTypeViewModel>()
+                    .Where(format => format.Extension.Contains(search))
+                    .OrderBy(format => format.Extension == search ? 0 : format.Extension.StartsWith(search) ? 1 : 2)
+                    .ThenBy(format => format.Extension, StringComparer.Ordinal)
+                    .ToList();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the format picked in the search results.
+        /// </summary>
+        public OutputTypeViewModel PickedOutputFormat
+        {
+            get => null;
+
+            set
+            {
+                // The list selects again its item when its content changes: only take the first selection into account.
+                if (value != null && this.SelectedPreset != null && this.IsSearchingOutputFormat)
+                {
+                    this.OutputFormatSearch = string.Empty;
+                    this.SelectedPreset.Preset.OutputExtension = value.Extension;
+                }
+            }
+        }
+
+        public ICommand PickFirstOutputFormatCommand => new RelayCommand(() => this.PickedOutputFormat = this.IsSearchingOutputFormat ? this.FoundOutputFormats.FirstOrDefault() : null);
+
+        /// <summary>
+        /// Gets the description of how the files are converted, when it takes other programs than the dedicated jobs.
+        /// </summary>
+        public string ConversionSteps => this.SelectedPreset == null ? string.Empty : FormatCatalog.DescribeRoutes(this.SelectedPreset.Preset);
+
         public InputPostConversionAction[] InputPostConversionActions => new[]
                                                                              {
                                                                                  InputPostConversionAction.None,
@@ -206,6 +277,7 @@ namespace FileConverter.ViewModels
                 this.OnPropertyChanged();
                 this.OnPropertyChanged(nameof(this.SelectedItem));
                 this.OnPropertyChanged(nameof(this.InputCategories));
+                this.OnPropertyChanged(nameof(this.ConversionSteps));
                 this.removePresetCommand?.NotifyCanExecuteChanged();
                 this.exportPresetCommand?.NotifyCanExecuteChanged();
                 this.duplicatePresetCommand?.NotifyCanExecuteChanged();
@@ -367,9 +439,14 @@ namespace FileConverter.ViewModels
 
         private void SelectedPresetPropertyChanged(object sender, PropertyChangedEventArgs eventArgs)
         {
-            if (eventArgs.PropertyName == "OutputType")
+            if (eventArgs.PropertyName == nameof(ConversionPreset.OutputExtension) || eventArgs.PropertyName == nameof(ConversionPreset.IsForAllInputTypes))
             {
                 this.OnPropertyChanged(nameof(this.InputCategories));
+            }
+
+            if (eventArgs.PropertyName == nameof(ConversionPreset.OutputExtension) || eventArgs.PropertyName == nameof(ConversionPreset.InputTypes))
+            {
+                this.OnPropertyChanged(nameof(this.ConversionSteps));
             }
 
             this.saveCommand.NotifyCanExecuteChanged();
@@ -385,27 +462,6 @@ namespace FileConverter.ViewModels
             IUpgradeService upgradeService = Ioc.Default.GetRequiredService<IUpgradeService>();
             upgradeService.DownloadChangeLog();
             this.DisplaySeeChangeLogLink = false;
-        }
-
-        private void InitializeCompatibleInputExtensions()
-        {
-            List<InputExtensionCategory> categories = new List<InputExtensionCategory>();
-            for (int index = 0; index < Helpers.CompatibleInputExtensions.Length; index++)
-            {
-                string compatibleInputExtension = Helpers.CompatibleInputExtensions[index];
-                string extensionCategory = Helpers.GetExtensionCategory(compatibleInputExtension);
-                InputExtensionCategory category = categories.Find(match => match.Name == extensionCategory);
-                if (category == null)
-                {
-                    category = new InputExtensionCategory(extensionCategory);
-                    categories.Add(category);
-                }
-
-                category.AddExtension(compatibleInputExtension);
-            }
-
-            this.inputCategories = categories.ToArray();
-            this.OnPropertyChanged(nameof(this.InputCategories));
         }
 
         private void InitializePresetFolders()
@@ -461,6 +517,11 @@ namespace FileConverter.ViewModels
         {
             ISettingsService settingsService = Ioc.Default.GetRequiredService<ISettingsService>();
             settingsService.RevertSettings();
+
+            // This view model outlives the window: it must not keep the settings that have just been replaced.
+            this.SelectedItem = null;
+            this.Settings = settingsService.Settings;
+            this.InitializePresetFolders();
 
             INavigationService navigationService = Ioc.Default.GetRequiredService<INavigationService>();
             navigationService.Close(Pages.Settings, args != null);

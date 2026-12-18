@@ -12,14 +12,17 @@ namespace FileConverter.ConversionEngine
     {
         private static readonly Lazy<RoutePlanner> LazyInstance = new Lazy<RoutePlanner>(() => new RoutePlanner(RecipeBook.Load()));
 
-        private readonly RecipeBook recipeBook;
-
         public RoutePlanner(RecipeBook recipeBook)
         {
-            this.recipeBook = recipeBook;
+            this.RecipeBook = recipeBook;
         }
 
         public static RoutePlanner Instance => RoutePlanner.LazyInstance.Value;
+
+        public RecipeBook RecipeBook
+        {
+            get;
+        }
 
         /// <summary>
         /// Find the cheapest route between two formats.
@@ -31,8 +34,8 @@ namespace FileConverter.ConversionEngine
         {
             inputExtension = inputExtension.TrimStart('.').ToLowerInvariant();
             outputExtension = outputExtension.TrimStart('.').ToLowerInvariant();
-            string source = this.recipeBook.GetCanonicalExtension(inputExtension);
-            string target = this.recipeBook.GetCanonicalExtension(outputExtension);
+            string source = this.RecipeBook.GetCanonicalExtension(inputExtension);
+            string target = this.RecipeBook.GetCanonicalExtension(outputExtension);
 
             // Dijkstra's algorithm: each format is a node, and each recipe links its input formats to its output formats.
             Dictionary<string, int> costs = new Dictionary<string, int> { { source, 0 } };
@@ -60,14 +63,14 @@ namespace FileConverter.ConversionEngine
                 }
 
                 visitedFormats.Add(format);
-                if (format != source && !this.recipeBook.Intermediates.Contains(format))
+                if (format != source && !this.RecipeBook.Intermediates.Contains(format))
                 {
                     continue;
                 }
 
-                foreach (Recipe recipe in this.recipeBook.Recipes)
+                foreach (Recipe recipe in this.RecipeBook.Recipes)
                 {
-                    if (!recipe.From.TryGetValue(format, out string inputFormatName) || !this.recipeBook.IsAvailable(recipe, format))
+                    if (!recipe.From.TryGetValue(format, out string inputFormatName) || !this.RecipeBook.IsAvailable(recipe, format))
                     {
                         continue;
                     }

@@ -15,13 +15,12 @@ namespace FileConverter.ValueConverters
                 throw new ArgumentException("The values must contains the input file path, the output file extension and the ouput file template.");
             }
 
-            if (!(values[1] is OutputType))
+            if (!(values[1] is string outputFileExtension))
             {
                 return "Invalid output file extension (argument 1).";
             }
 
             string inputFilePath = values[0] as string;
-            OutputType outputFileExtension = (OutputType)values[1];
             string outputFileTemplate = values[2] as string;
 
             return PathHelpers.GenerateFilePathFromTemplate(inputFilePath, outputFileExtension, outputFileTemplate, 1, 3);

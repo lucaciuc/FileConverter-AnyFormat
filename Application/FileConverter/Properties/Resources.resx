@@ -616,4 +616,34 @@ use maj for uppercase version</value>
   <data name="HardwareAccelerationModeVulkanName" xml:space="preserve">
     <value>Vulkan</value>
   </data>
+  <data name="AllInputFormats" xml:space="preserve">
+    <value>Every compatible format</value>
+  </data>
+  <data name="AllInputFormatsTooltip" xml:space="preserve">
+    <value>Offer this preset for every file that can be converted to the output format.</value>
+  </data>
+  <data name="ConversionSteps" xml:space="preserve">
+    <value>How the files are converted</value>
+  </data>
+  <data name="SearchOutputFormat" xml:space="preserve">
+    <value>Search a format (epub, psd, stl...)</value>
+  </data>
+  <data name="StringSubtitlesName" xml:space="preserve">
+    <value>Subtitles</value>
+  </data>
+  <data name="StringE-bookName" xml:space="preserve">
+    <value>E-book</value>
+  </data>
+  <data name="StringDataName" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="StringTextName" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="String3DmodelName" xml:space="preserve">
+    <value>3D model</value>
+  </data>
+  <data name="StringArchiveName" xml:space="preserve">
+    <value>Archive</value>
+  </data>
 </root>

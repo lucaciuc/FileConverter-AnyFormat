@@ -17,6 +17,8 @@ namespace FileConverter.Services
     {
         public SettingsService()
         {
+            this.ImportOriginalSettings();
+
             // Load settigns.
             Debug.Log("Load settings...");
             this.Settings = this.Load();
@@ -113,6 +115,45 @@ namespace FileConverter.Services
         {
             // Load previous preset in order to cancel changes.
             this.Settings = this.Load();
+        }
+
+        /// <summary>
+        /// The first time, copy the settings of the original File Converter and add the presets for the additional formats.
+        /// </summary>
+        private void ImportOriginalSettings()
+        {
+            string originalFilePath = FileConverterExtension.PathHelpers.OriginalUserSettingsFilePath;
+            string userFilePath = FileConverterExtension.PathHelpers.UserSettingsFilePath;
+            if (File.Exists(userFilePath) || !File.Exists(originalFilePath))
+            {
+                return;
+            }
+
+            try
+            {
+                XmlHelpers.LoadFromFile("Settings", originalFilePath, out Settings settings);
+                XmlHelpers.LoadFromFile("Settings", FileConverterExtension.PathHelpers.DefaultSettingsFilePath, out Settings defaultSettings);
+                foreach (ConversionPreset preset in defaultSettings.ConversionPresets)
+                {
+                    if (preset.IsForAllInputTypes && settings.GetPresetFromName(preset.FullName) == null)
+                    {
+                        settings.ConversionPresets.Add(preset);
+                    }
+                }
+
+                if (settings.SerializationVersion != Settings.Version)
+                {
+                    this.MigrateSettingsToCurrentVersion(settings);
+                    settings.SerializationVersion = Settings.Version;
+                }
+
+                this.Save(settings);
+                Debug.Log($"Settings imported from {originalFilePath}.");
+            }
+            catch (Exception exception)
+            {
+                Debug.Log($"Can't import the settings of the original application: {exception.Message}");
+            }
         }
 
         private Settings Load()

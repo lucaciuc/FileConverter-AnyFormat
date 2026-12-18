@@ -29,6 +29,15 @@ namespace FileConverter.ViewModels
             }
         }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the extensions are shown. There are hundreds of them: only show the used categories.
+        /// </summary>
+        public bool IsExpanded
+        {
+            get;
+            set;
+        }
+
         public IEnumerable<InputExtension> InputExtensions => this.inputExtensions;
 
         public IEnumerable<string> InputExtensionNames
@@ -73,7 +82,7 @@ namespace FileConverter.ViewModels
                 bool none = true;
                 foreach (string extension in this.InputExtensionNames)
                 {
-                    bool contains = selectedPreset.Preset.InputTypes.Contains(extension);
+                    bool contains = selectedPreset.Preset.IsForAllInputTypes || selectedPreset.Preset.InputTypes.Contains(extension);
                     all &= contains;
                     none &= !contains;
                 }

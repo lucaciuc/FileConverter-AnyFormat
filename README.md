@@ -55,6 +55,8 @@ To add or update a program, edit `Tools.xml` with an empty `Sha256` and run the 
 
 When File Converter has no dedicated job for a conversion, it chains the bundled programs. `Application/FileConverter/ConversionEngine/Recipes.xml` describes what each program can convert and its command line; the route finder looks for the cheapest chain between two formats. Adding a conversion only takes a new recipe in that file.
 
+The settings are in `%LOCALAPPDATA%\FileConverter.AnyFormat`. The first time, they are copied from the ones of the original File Converter, which keeps its own.
+
 ```
 FileConverter.exe --show-route mp3 docx
 FileConverter.exe --output-format docx "C:\path\to\song.mp3"

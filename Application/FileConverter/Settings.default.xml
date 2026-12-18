@@ -2112,6 +2112,76 @@
         <Settings Key="FFMPEGCustomCommand" Value="-filter:a &quot;rubberband=pitch=1.059463094352953&quot;" />
         <OutputFileNameTemplate>(p)(f) (+1st)</OutputFileNameTemplate>
     </ConversionPreset>
+    <ConversionPreset Name="Any format/To Pdf" OutputType="Pdf" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Docx" OutputType="Other" OutputExtension="docx" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Txt" OutputType="Other" OutputExtension="txt" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Html" OutputType="Other" OutputExtension="html" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Epub" OutputType="Other" OutputExtension="epub" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Md" OutputType="Other" OutputExtension="md" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Xlsx" OutputType="Other" OutputExtension="xlsx" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Jpg" OutputType="Jpg" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Png" OutputType="Png" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Svg" OutputType="Other" OutputExtension="svg" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Mp3" OutputType="Mp3" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Mp4" OutputType="Mp4" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Srt" OutputType="Other" OutputExtension="srt" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="Any format/To Zip" OutputType="Other" OutputExtension="zip" IsDefaultSettings="true">
+        <InputTypes>*</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
     <CheckUpgradeAtStartup>true</CheckUpgradeAtStartup>
     <CopyFilesInClipboardAfterConversion>false</CopyFilesInClipboardAfterConversion>
 </Settings>
